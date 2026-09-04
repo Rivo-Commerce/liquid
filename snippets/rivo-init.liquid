@@ -1,0 +1,168 @@
+{%- assign rivo_settings = shop.metafields.rivo_settings -%}
+{%- assign rivo_global_config = rivo_settings.global.value | default: shop.metafields.ba_global.config -%}
+{%- assign rivo_loy_config = rivo_settings.loy.value | default: shop.metafields.ba_loy.config -%}
+{%- assign rivo_translations = rivo_settings.rivo_translation.value | default: shop.metafields.rivo_translation.config -%}
+<script type="text/javascript" id="rivo-app-embed-init">
+  window.Rivo = window.Rivo || {};
+  window.Rivo.embedded_version_enabled = true;
+  window.Rivo.common = window.Rivo.common || {};
+  window.Rivo.common.shop = {
+    permanent_domain: '{{ shop.permanent_domain }}',
+    currency: {{ shop.currency | json }},
+    money_format: {{ shop.money_format | json }},
+    id: {{ rivo_global_config.shop.id | json }}
+  };
+
+  window.Rivo.common.template = '{{ template | split: "." | first }}';
+  window.Rivo.common.full_template = '{{ template }}';
+  window.Rivo.common.cart = {% if cart.item_count > 0 %}{{ cart | json }}{% else %}{}{% endif %};
+  window.Rivo.common.translations = {{ rivo_translations | json }};
+  window.Rivo.global_config = {{ rivo_global_config | json }};
+
+  if (!window.Rivo.global_config.theme_extension_local_assets) {
+    window.Rivo.global_config.asset_urls = {
+      ...window.Rivo.global_config.asset_urls,
+      loy: {
+        api_js: '{{ "ba_rivo_api.js" | asset_url }}',
+        init_js: '{{ "ba_loy_init.js" | asset_url }}',
+        referrals_js: '{{ "ba_loy_referrals.js" | asset_url }}',
+        referrals_css: '{{ "ba_loy_referrals.css" | asset_url }}',
+        widget_js: '{{ "ba_loy_widget.js" | asset_url }}',
+        widget_css: '{{ "ba_loy_widget.css" | asset_url }}',
+        page_init_js: '{{ "ba_loy_page_init.js" | asset_url }}',
+        page_widget_js: '{{ "ba_loy_page_widget.js" | asset_url }}',
+        page_widget_css: '{{ "ba_loy_page.css" | asset_url }}',
+        page_preview_js: "/assets/msg/loy_page_preview.js",
+        app_proxy_application_js: '{{ "app_proxy_application.js" | asset_url }}',
+        lp_js:  '{{ "ba_rivo_lp.js" | asset_url }}',
+        profile_js: '{{ "ba_rivo_profile.js" | asset_url }}',
+        profile_loyalty_js: '{{ "ba_rivo_profile_loyalty.js" | asset_url }}'
+      },
+      forms: {
+        init_js: '{{ "ba_forms_init.js" | asset_url }}',
+        widget_js: '{{ "ba_forms_widget.js" | asset_url }}',
+        forms_css: '{{ "ba_forms.css" | asset_url }}'
+      },
+      global: {
+        helper_js: '{{ "ba_tracking.js" | asset_url }}'
+      }
+    };
+  }
+
+  {% if product %}
+    if (window.Rivo.common.template == 'product'){
+      window.Rivo.common.product = {
+        id: {{ product.id }}, price: {{ product.price }}, handle: {{ product.handle | json }}, tags: {{ product.tags | json }},
+        available: {{ product.available }}, title: {{ product.title | json }}, variants: {{ product.variants | json }}
+      };
+    }
+  {% elsif collection %}
+    if (window.Rivo.common.template == 'collection'){
+      window.Rivo.common.collection = {
+        id: {{ collection.id | json }}, title: {{ collection.title | json }}, handle: {{ collection.handle | json }}
+      };
+    }
+  {% endif %}
+
+  window.Rivo.loy_config = {{ rivo_loy_config | json }};
+  window.Rivo.loy_config.api_endpoint = {{ rivo_global_config.proxy_paths["loy"] | json }};
+</script>
+
+<script type="text/javascript" id="rivo-js-customer-init" dynamic>
+  {% if customer %}
+    window.Rivo.common.customer = {
+      id: {{ customer.id | json }},
+      tags: {{ customer.tags | json }},
+      email: {{ customer.email | json }},
+      accepts_marketing: {{ customer.accepts_marketing | json }},
+      first_name: {{ customer.first_name | json }},
+      last_name: {{ customer.last_name | json }},
+      orders_count: {{ customer.orders_count | json }},
+      tags: {{ customer.tags | json }},
+      total_spent: {{ customer.total_spent | json }},
+      phone: {{ customer.phone | json }},
+      addresses: {{ customer.addresses | json }}
+    };
+  {% endif %}
+</script>
+
+{% if rivo_loy_config.account_widget_settings.enabled %}
+  <link rel="stylesheet" type="text/css" href="{{ rivo_global_config.asset_urls.loy.profile_css }}"/>
+  <style type="text/css">
+    {% assign rivo_aw_settings = rivo_loy_config.account_widget_settings %}
+    {{ rivo_aw_settings.css_variables }}
+    {{ rivo_aw_settings.custom_css }}
+  </style>
+
+  {%- if rivo_loy_config.account_widget_settings.shop_pay_login_enabled -%}
+    {% unless customer %}
+      <div id="rivo-shop-pay-login-container" style="display: none;">
+        {{ shop | login_button: hide_button: false }}
+      </div>
+    {% endunless %}
+  {%- endif -%}
+
+  <div rivo-ax-data="rivoAccountSlideoutComponent()" rivo-ax-init="initRivoAccountSlideout" class="micromodal-slideout" id="rivo-account-slideout" aria-hidden="true">
+    <div class="rivo-slideout__overlay" tabindex="-1" data-rivo-account-slideout-micromodal-close>
+      <div class="rivo-slideout__container" role="dialog" aria-modal="true" aria-labelledby="rivo-account-dialog-title" tabindex="-1" rivo-ax-bind:class="{ 'rivo-aw-logged-in': $store.rivo_profile_customer, 'rivo-aw-logged-out': !$store.rivo_profile_customer }">
+        <header class="rivo-slideout__header rivo-slideout-section">
+          <button type="button" class="rivo-slideout__close" aria-label="Close modal" data-rivo-account-slideout-micromodal-close></button>
+          <h2 id="rivo-account-dialog-title" class="rivo-visually-hidden">Account</h2>
+          <a href="#rivo" class="rivo-aw-logo" rivo-ax-on:click.prevent="changePage('rivo')" rivo-ax-show="$store.rivo_aw_settings.logo && !$store.current_survey_question" aria-label="Go to home"><span aria-hidden="true" rivo-ax-html="$store.rivo_aw_settings.logo"></span></a>
+          <div class="rivo-survey-progress-bar-container" rivo-ax-show="$store.current_survey_question" rivo-ax-cloak>
+            <div class="rivo-survey-progress-bar" role="progressbar" aria-valuenow="0" rivo-ax-effect="$el.setAttribute('aria-valuenow', $store.current_survey?.percentage_completed || 100)" aria-valuemin="0" aria-valuemax="100" aria-label="Survey progress">
+              <div class="rivo-survey-progress-bar-fill" rivo-ax-bind:style="'width: ' + ($store.current_survey?.percentage_completed || 100) + '%'"></div>
+            </div>
+            <button class="rivo-survey-skip-question" rivo-ax-on:click="saveSurveyAnswer($event, true)" aria-label="Skip current survey question">Skip</button>
+          </div>
+        </header>
+        <main class="rivo-slideout__content rivo-slideout-section">
+          <div id="rivo-profile-main"></div>
+          <template rivo-ax-if="$store.rivo_aw_settings.show_powered_by">
+            <div class="rivo-powered-by">
+              <a href="https://rivo.io?utm_source=widget&utm_campaign=powered-by" target="_blank" aria-label="Powered by Rivo - Opens in new window">
+                <span class="rivo-powered-by-text">Powered by </span>
+                <div class="rivo-powered-by-icon" rivo-ax-html="$store.icons.rivo"></div>
+              </a>
+            </div>
+          </template>
+        </main>
+        <footer id="rivo-slideout-footer" class="rivo-slideout-section" rivo-ax-show="!hideFooter">
+          <div class="rivo-slideout-navigation" role="tablist" rivo-ax-on:keydown="handleTabKeydown($event)" rivo-ax-bind:class="{ 'rivo-footer-with-icons': $store.rivo_aw_settings.footer_icons_enabled }" rivo-ax-show="!showStickyFooterButton">
+            <a href="#rivo" id="rivo-tab-rivo" role="tab" aria-controls="rivo-tabpanel-rivo" aria-selected="true" tabindex="0" rivo-ax-effect="$el.setAttribute('aria-selected', currentPage === 'rivo' ? 'true' : 'false'); $el.setAttribute('tabindex', currentPage === 'rivo' ? '0' : '-1')" rivo-ax-bind:class="{ 'active': currentPage === 'rivo' }" rivo-ax-on:click.prevent="changePage('rivo')">
+              <div rivo-ax-html="$store.icons.profile_home" rivo-ax-show="$store.rivo_aw_settings.footer_icons_enabled"></div>
+              <div class="rivo-footer-nav-text" rivo-ax-text="$store.rivo_aw_translation?.footer_home_text || $store.rivo_aw_settings.footer_home_text">{{ rivo_aw_settings.footer_home_text | escape }}</div>
+            </a>
+            <a href="#rivo-orders" id="rivo-tab-rivo-orders" role="tab" aria-controls="rivo-tabpanel-rivo-orders" aria-selected="false" tabindex="-1" rivo-ax-effect="$el.setAttribute('aria-selected', (currentPage === 'rivo-orders' || currentPage === 'rivo-order-details') ? 'true' : 'false'); $el.setAttribute('tabindex', (currentPage === 'rivo-orders' || currentPage === 'rivo-order-details') ? '0' : '-1')" rivo-ax-bind:class="{ 'active': currentPage === 'rivo-orders' || currentPage === 'rivo-order-details' }" rivo-ax-on:click.prevent="changePage('rivo-orders')">
+              <div rivo-ax-html="$store.icons.profile_orders" rivo-ax-show="$store.rivo_aw_settings.footer_icons_enabled"></div>
+              <div class="rivo-footer-nav-text" rivo-ax-text="$store.rivo_aw_translation?.footer_orders_text || $store.rivo_aw_settings.footer_orders_text">{{ rivo_aw_settings.footer_orders_text | escape }}</div>
+            </a>
+            <a href="#rivo-profile" id="rivo-tab-rivo-profile" role="tab" aria-controls="rivo-tabpanel-rivo-profile" aria-selected="false" tabindex="-1" rivo-ax-effect="$el.setAttribute('aria-selected', currentPage === 'rivo-profile' ? 'true' : 'false'); $el.setAttribute('tabindex', currentPage === 'rivo-profile' ? '0' : '-1')" rivo-ax-bind:class="{ 'active': currentPage === 'rivo-profile' }" rivo-ax-on:click.prevent="changePage('rivo-profile')">
+              <div rivo-ax-html="$store.icons.profile_user" rivo-ax-show="$store.rivo_aw_settings.footer_icons_enabled"></div>
+              <div class="rivo-footer-nav-text" rivo-ax-text="$store.rivo_aw_translation?.footer_profile_text || $store.rivo_aw_settings.footer_profile_text">{{ rivo_aw_settings.footer_profile_text | escape }}</div>
+            </a>
+            <template rivo-ax-if="$store.rivo_aw_settings.community_enabled">
+              <a href="#rivo-community" id="rivo-tab-rivo-community" role="tab" aria-controls="rivo-tabpanel-rivo-community" aria-selected="false" tabindex="-1" rivo-ax-effect="$el.setAttribute('aria-selected', currentPage === 'rivo-community' ? 'true' : 'false'); $el.setAttribute('tabindex', currentPage === 'rivo-community' ? '0' : '-1')" rivo-ax-bind:class="{ 'active': currentPage === 'rivo-community' }" rivo-ax-on:click.prevent="changePage('rivo-community')">
+                <div rivo-ax-html="$store.icons.profile_user" rivo-ax-show="$store.rivo_aw_settings.footer_icons_enabled"></div>
+                <div class="rivo-footer-nav-text" rivo-ax-text="$store.rivo_aw_translation?.footer_community_text || $store.rivo_aw_settings.footer_community_text"></div>
+              </a>
+            </template>
+          </div>
+          <template rivo-ax-if="showStickyFooterButton && $store.current_survey_question">
+            <div class="rivo-sticky-footer-container">
+              <button rivo-ax-bind:class="$store.rivo_aw_settings.primary_button_class_names" aria-label="Continue survey" rivo-ax-text="$store.rivo_aw_settings.survey_next_button_text" rivo-ax-on:click="saveSurveyAnswer($event)"></button>
+            </div>
+          </template>
+        </footer>
+        <div class="rivo-aw-mini-modal rivo-aw-mini-modal-micromodal-slide" id="rivo-aw-mini-modal" aria-hidden="true">
+          <div class="rivo-aw-mini-modal__overlay" tabindex="-1" data-rivo-mini-micromodal-close>
+            <div class="rivo-aw-mini-modal__container" role="dialog" aria-modal="true">
+              <button class="rivo-aw-mini-modal__close" aria-label="Close modal" data-rivo-mini-micromodal-close></button>
+              <div class="rivo-aw-mini-modal__content" rivo-ax-html="miniModalContent"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endif %}

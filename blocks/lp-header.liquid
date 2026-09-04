@@ -1,0 +1,430 @@
+{% schema %}
+  {
+    "name": "Rivo: Hero Banner",
+    "target": "section",
+    "class": "rivo-lp-section",
+    "available_if": "{{ app.metafields.rivo_config.lp_builder_enabled }}",
+    "settings": [
+      {
+        "type": "header",
+        "content": "Header section",
+        "info": "Edit text from inside the app [here](https://admin.shopify.com/apps/rivo-loyalty/onsite/loyalty_landing_page)"
+      },
+      {
+        "label": "Hero Image",
+        "id": "rivo_hero_image",
+        "type": "image_picker"
+      },
+      {
+        "label": "Use Background Color Instead of Image",
+        "id": "rivo_hero_background_color_enabled",
+        "type": "checkbox",
+        "default": false
+      },
+      {
+        "type": "color_background",
+        "label": "Hero Background Color",
+        "id": "background_color"
+      },
+      {
+        "type": "header",
+        "content": "---------------------------------------"
+      },
+      {
+        "type": "header",
+        "content": "Desktop Text Container",
+        "info": "Settings for the text container on desktop"
+      },
+      {
+        "type": "range",
+        "id": "rivo_banner_desktop_height",
+        "min": 200,
+        "max": 1000,
+        "step": 50,
+        "unit": "px",
+        "label": "Banner Height",
+        "default": 400
+      },
+      {
+        "type": "range",
+        "id": "rivo_banner_text_container_desktop_padding_top",
+        "min": 0,
+        "max": 600,
+        "step": 10,
+        "unit": "px",
+        "label": "Padding Top",
+        "default": 100
+      },
+      {
+        "type": "range",
+        "id": "rivo_banner_text_container_desktop_max_width",
+        "min": 0,
+        "max": 100,
+        "step": 5,
+        "unit": "%",
+        "label": "Max Width",
+        "default": 100
+      },
+      {
+        "type": "range",
+        "id": "rivo_banner_text_container_desktop_button_gap",
+        "min": 0,
+        "max": 50,
+        "step": 1,
+        "unit": "px",
+        "label": "Gap Between Buttons",
+        "default": 10
+      },
+      {
+        "type": "range",
+        "id": "rivo_hero_banner_text_padding",
+        "min": 0,
+        "max": 100,
+        "step": 5,
+        "unit": "px",
+        "label": "Text Padding",
+        "default": 15
+      },
+      {
+        "type": "range",
+        "id": "rivo_banner_image_desktop_brightness",
+        "min": 0,
+        "max": 100,
+        "step": 5,
+        "unit": "%",
+        "label": "Image Brightness",
+        "default": 100
+      },
+      {
+        "type": "color",
+        "id": "rivo_banner_text_container_desktop_background_color",
+        "label": "Background Color",
+        "default": "#ffffff"
+      },
+      {
+        "type": "color",
+        "id": "rivo_banner_text_container_desktop_font_color",
+        "label": "Font Color",
+        "default": "#000000"
+      },
+      {
+        "type": "range",
+        "id": "rivo_banner_title_desktop_font_size",
+        "min": 12,
+        "max": 100,
+        "step": 1,
+        "unit": "px",
+        "label": "Title Font Size",
+        "default": 32
+      },
+      {
+        "type": "range",
+        "id": "rivo_banner_subtitle_desktop_font_size",
+        "min": 10,
+        "max": 50,
+        "step": 1,
+        "unit": "px",
+        "label": "Subtitle Font Size",
+        "default": 16
+      },
+      {
+        "label": "Position",
+        "id": "rivo_banner_card_desktop_position",
+        "type": "select",
+        "options": [
+          {
+            "value": "left",
+            "label": "Left"
+          },
+          {
+            "value": "center",
+            "label": "Center"
+          },
+          {
+            "value": "right",
+            "label": "Right"
+          }
+        ],
+        "default": "left"
+      },
+      {
+        "label": "Text Align",
+        "id": "rivo_banner_desktop_text_align",
+        "type": "select",
+        "options": [
+          {
+            "value": "left",
+            "label": "Left"
+          },
+          {
+            "value": "center",
+            "label": "Center"
+          },
+          {
+            "value": "right",
+            "label": "Right"
+          }
+        ],
+        "default": "left"
+      },
+      {
+        "type": "header",
+        "content": "---------------------------------------"
+      },
+      {
+        "type": "header",
+        "content": "Mobile Text Container",
+        "info": "Settings for the text container on mobile"
+      },
+      {
+        "type": "range",
+        "id": "rivo_banner_mobile_height",
+        "min": 200,
+        "max": 1000,
+        "step": 50,
+        "unit": "px",
+        "label": "Banner Height",
+        "default": 400
+      },
+      {
+        "type": "range",
+        "id": "rivo_banner_text_container_mobile_padding_top",
+        "min": 0,
+        "max": 600,
+        "step": 10,
+        "unit": "px",
+        "label": "Padding Top",
+        "default": 50
+      },
+      {
+        "type": "range",
+        "id": "rivo_banner_image_mobile_brightness",
+        "min": 0,
+        "max": 100,
+        "step": 5,
+        "unit": "%",
+        "label": "Image Brightness",
+        "default": 100
+      },
+      {
+        "label": "Mobile Text Container Positioning",
+        "id": "rivo_banner_mobile_text_container_position",
+        "type": "select",
+        "options": [
+          {
+            "value": "stacked",
+            "label": "Below Banner Image"
+          },
+          {
+            "value": "overlay",
+            "label": "Overlay"
+          }
+        ],
+        "default": "stacked"
+      },
+      {
+        "type": "color",
+        "id": "rivo_banner_text_container_mobile_background_color",
+        "label": "Background Color",
+        "default": "#ffffff"
+      },
+      {
+        "type": "color",
+        "id": "rivo_banner_text_container_mobile_font_color",
+        "label": "Font Color",
+        "default": "#000000"
+      },
+      {
+        "type": "range",
+        "id": "rivo_banner_text_container_mobile_button_gap",
+        "min": 0,
+        "max": 50,
+        "step": 1,
+        "unit": "px",
+        "label": "Gap Between Buttons",
+        "default": 10
+      },
+      {
+        "type": "range",
+        "id": "rivo_banner_title_mobile_font_size",
+        "min": 12,
+        "max": 100,
+        "step": 1,
+        "unit": "px",
+        "label": "Title Font Size",
+        "default": 32
+      },
+      {
+        "type": "range",
+        "id": "rivo_banner_subtitle_mobile_font_size",
+        "min": 10,
+        "max": 50,
+        "step": 1,
+        "unit": "px",
+        "label": "Subtitle Font Size",
+        "default": 16
+      },
+      {
+        "label": "Position",
+        "id": "rivo_banner_card_mobile_position",
+        "type": "select",
+        "options": [
+          {
+            "value": "left",
+            "label": "Left"
+          },
+          {
+            "value": "center",
+            "label": "Center"
+          },
+          {
+            "value": "right",
+            "label": "Right"
+          }
+        ],
+        "default": "left"
+      },
+      {
+        "label": "Text Align",
+        "id": "rivo_banner_mobile_text_align",
+        "type": "text_alignment",
+        "default": "left"
+      }
+    ]
+  }
+{% endschema %}
+
+<style>
+  :root {
+    --rivo-hero-banner-background-color: {{ block.settings.background_color }};
+    --rivo-hero-banner-desktop-height: {{ block.settings.rivo_banner_desktop_height }}px;
+    --rivo-hero-banner-desktop-padding-top: {{ block.settings.rivo_banner_text_container_desktop_padding_top }}px;
+    --rivo-hero-banner-desktop-brightness: {{ block.settings.rivo_banner_image_desktop_brightness }}%;
+    --rivo-hero-banner-desktop-text-align: {{ block.settings.rivo_banner_desktop_text_align }};
+    --rivo-hero-banner-desktop-background-color: {{ block.settings.rivo_banner_text_container_desktop_background_color }};
+    --rivo-hero-banner-desktop-text-color: {{ block.settings.rivo_banner_text_container_desktop_font_color }};
+    --rivo-hero-banner-card-desktop-position: {{ block.settings.rivo_banner_card_desktop_position }};
+    --rivo-hero-banner-title-desktop-font-size: {{ block.settings.rivo_banner_title_desktop_font_size }}px;
+    --rivo-hero-banner-subtitle-desktop-font-size: {{ block.settings.rivo_banner_subtitle_desktop_font_size }}px;
+    --rivo-hero-banner-text-container-desktop-max-width: {{ block.settings.rivo_banner_text_container_desktop_max_width }}%;
+    --rivo-hero-banner-text-padding: {{ block.settings.rivo_hero_banner_text_padding }}px;
+    --rivo-hero-banner-text-container-desktop-button-gap: {{ block.settings.rivo_banner_text_container_desktop_button_gap }}px;
+
+    --rivo-hero-banner-mobile-brightness: {{ block.settings.rivo_banner_image_mobile_brightness }}%;
+    --rivo-hero-banner-mobile-padding-top: {{ block.settings.rivo_banner_text_container_mobile_padding_top }}px;
+    --rivo-hero-banner-mobile-height: {{ block.settings.rivo_banner_mobile_height }}px;
+    --rivo-hero-banner-mobile-text-align: {{ block.settings.rivo_banner_mobile_text_align }};
+    --rivo-hero-banner-mobile-background-color: {{ block.settings.rivo_banner_text_container_mobile_background_color }};
+    --rivo-hero-banner-mobile-text-color: {{ block.settings.rivo_banner_text_container_mobile_font_color }};
+    --rivo-hero-banner-title-mobile-font-size: {{ block.settings.rivo_banner_title_mobile_font_size }}px;
+    --rivo-hero-banner-subtitle-mobile-font-size: {{ block.settings.rivo_banner_subtitle_mobile_font_size }}px;
+    --rivo-hero-banner-text-container-mobile-button-gap: {{ block.settings.rivo_banner_text_container_mobile_button_gap }}px;
+  }
+</style>
+
+{% assign program_type = "loyalty" %}
+{% assign page_config = shop.metafields.ba_loy.config.loyalty_landing_page_settings %}
+{% if template == "page.rivo-membership-landing-page" %}
+  {% assign program_type = "membership" %}
+  {% assign page_config = shop.metafields.ba_loy.config.membership_landing_page_settings %}
+{% endif %}
+{% assign translations = shop.metafields.ba_loy.config.translations %}
+{% assign locale = request.locale.iso_code | default: "en" %}
+{% assign locale_translations = shop.metafields.rivo_translation.config.loyalty_landing_page[locale] | default: shop.metafields.rivo_translation.config.loyalty_landing_page["en"] | default: shop.metafields.ba_loy.config.translations %}
+{% assign checkout_url = request.host | append: request.path %}
+{% assign default_register_btn_url = "/account/register?checkout_url=https://" | append: checkout_url %}
+{% assign default_login_btn_url = "/account/login?checkout_url=https://" | append: checkout_url %}
+
+{% if block.settings.rivo_preview_logged_in %}
+  {% capture customer %}
+    {
+      "id": "123",
+      "email": "test@example.com",
+      "tags": ["Rivo Subscriber"]
+    }
+  {% endcapture %}
+{% endif %}
+
+{% if customer %}
+  {% assign title = locale_translations.loyalty_page_banner_logged_in_title %}
+  {% assign description = locale_translations.loyalty_page_banner_logged_in_description %}
+{% else %}
+  {% assign title = locale_translations.loyalty_page_banner_logged_out_title %}
+  {% assign description = locale_translations.loyalty_page_banner_logged_out_description %}
+  {% assign register_btn_url = locale_translations.loyalty_page_banner_register_button_url %}
+  {% assign login_btn_url = locale_translations.loyalty_page_banner_login_button_url %}
+{% endif %}
+
+
+{% if program_type == "membership" %}
+  {% if customer.tags contains "Rivo Subscriber" %}
+    {% assign title = translations.membership_page_banner_is_subscriber_title %}
+    {% assign description = translations.membership_page_banner_is_subscriber_description %}
+  {% else %}
+    {% assign title = translations.membership_page_banner_non_subscriber_title %}
+    {% assign description = translations.membership_page_banner_non_subscriber_description %}
+  {% endif %}
+{% endif %}
+
+<div id="rivo-lp-header" class="rivo-mobile-banner-{{ block.settings.rivo_banner_mobile_text_container_position }} rivo-program-type-{{ program_type }}" style="background: {{ block.settings.background_color | default: "inherit" }};">
+  {% unless block.settings.rivo_hero_background_color_enabled %}
+    <div class="rivo-hero-banner-media">
+      {%- assign banner_image_url = block.settings.rivo_hero_image | image_url %}
+      <img src="{{ banner_image_url | default: "https://cdn.shopify.com/s/files/1/0194/1736/6592/t/1/assets/default-image-min.jpg?v=14169139441817204286" }}" width="auto" height="auto" alt="{{ program_type | capitalize }} Program" />
+    </div>
+  {% endunless %}
+  <div class="rivo-lp-content page-width">
+    <div class="
+      {% if block.settings.rivo_hero_background_color_enabled %}
+      rivo-hero-background-color
+      {% endif %}
+      rivo-hero-banner-wrapper
+      rivo-desktop-justify-{{ block.settings.rivo_banner_card_desktop_position }}
+      rivo-desktop-text-align-{{ block.settings.rivo_banner_desktop_text_align }}
+      rivo-mobile-justify-{{ block.settings.rivo_banner_card_mobile_position }}
+      rivo-mobile-text-align-{{ block.settings.rivo_banner_mobile_text_align }}
+    ">
+      <div class="rivo-hero-banner-text">
+        <h1 class="rivo-hero-title">
+          {{ title }}
+        </h1>
+        <div class="rivo-hero-description">
+          {{ description }}
+        </div>
+        <div class="rivo-hero-buttons">
+          {% if program_type == "membership" %}
+            {% unless customer.tags contains "Rivo Subscriber" %}
+              <a href="{{ translations.membership_page_banner_add_to_cart_button_url }}" class="{{ page_config.primary_button_class_names | default: "rivo-button rivo-button-primary" }}">
+                {{ translations.membership_page_banner_add_to_cart_button }}
+              </a>
+            {% endunless %}
+            {% unless customer %}
+              <div class="rivo-hero-button-with-prefix">
+                <span>{{ translations.membership_page_banner_login_prefix }}</span>
+                <a href="{{ translations.membership_page_banner_login_button_url | default: default_login_btn_url }}" class="rivo-hero-plain-link">
+                  {{ translations.membership_page_banner_login_button }}
+                </a>
+              </div>
+            {% endunless %}
+          {% else %}
+            {% if customer %}
+              <a href="javascript:void(0);" class="{{ page_config.primary_button_class_names | default: "rivo-button rivo-button-primary" }}" rivo-x-data rivo-x-on:click.prevent="document.getElementById('rivo-ways-to-earn').scrollIntoView({behavior: 'smooth', block: 'start'});">
+                {{ locale_translations.loyalty_page_banner_earn_button }}
+              </a>
+              <a href="javascript:void(0);" class="{{ page_config.secondary_button_class_names | default: "rivo-button rivo-button-primary" }}" rivo-x-data rivo-x-on:click.prevent="document.getElementById('rivo-ways-to-redeem').scrollIntoView({behavior: 'smooth', block: 'start'});">
+                {{ locale_translations.loyalty_page_banner_redeem_button }}
+              </a>
+            {% else %}
+              <a href="{{ register_btn_url | default: default_register_btn_url }}" class="{{ page_config.primary_button_class_names | default: "rivo-button rivo-button-primary" }}">
+                {{ locale_translations.loyalty_page_banner_register_button }}
+              </a>
+              <a href="{{ login_btn_url | default: default_login_btn_url }}" class="{{ page_config.secondary_button_class_names | default: "rivo-button rivo-button-primary" }}">
+                {{ locale_translations.loyalty_page_banner_login_button }}
+              </a>
+            {% endif %}
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,345 @@
+{% schema %}
+  {
+    "name": "Rivo: VIP Tiers",
+    "target": "section",
+    "class": "rivo-lp-section",
+    "available_if": "{{ app.metafields.rivo_config.lp_builder_enabled }}",
+    "settings": [
+      {
+        "type": "header",
+        "content": "VIP Tiers section",
+        "info": "Edit text from inside the app [here](https://admin.shopify.com/apps/rivo-loyalty/onsite/loyalty_landing_page)"
+      },
+      {
+        "type": "color_background",
+        "id": "background_color",
+        "label": "Background"
+      },
+      {
+        "type": "color",
+        "id": "section_title_font_color",
+        "label": "Section Title Color"
+      },
+      {
+        "type": "color",
+        "id": "section_subtitle_font_color",
+        "label": "Section Subtitle Color"
+      },
+      {
+        "type": "checkbox",
+        "id": "progress_bar_enabled",
+        "label": "Progress Bar Section Enabled",
+        "default": false
+      },
+      {
+        "type": "select",
+        "id": "progress_bar_style",
+        "label": "Progress Column Style",
+        "options": [
+          {
+            "value": "multi_column",
+            "label": "Multi Column"
+          },
+          {
+            "value": "single_column",
+            "label": "Single Column"
+          }
+        ],
+        "default": "single_column"
+      },
+      {
+        "type": "select",
+        "id": "progress_bar_label_style",
+        "label": "Progress Label Style",
+        "options": [
+          {
+            "value": "both_sides",
+            "label": "Labels on both sides"
+          },
+          {
+            "value": "below",
+            "label": "Labels below the bar"
+          }
+        ],
+        "default": "below"
+      },
+      {
+        "type": "header",
+        "content": "VIP Tiers Table"
+      },
+      {
+        "type": "color",
+        "id": "vip_table_perk_background_color",
+        "label": "Perk Background Color"
+      },
+      {
+        "type": "color",
+        "id": "vip_table_perk_font_color",
+        "label": "Perk Font Color"
+      },
+      {
+        "type": "color",
+        "id": "vip_table_first_tier_column_background_color",
+        "label": "First Tier Column Background Color"
+      },
+      {
+        "type": "color",
+        "id": "vip_table_second_tier_column_background_color",
+        "label": "Second Tier Column Background Color"
+      },
+      {
+        "type": "color",
+        "id": "vip_table_third_tier_column_background_color",
+        "label": "Third Tier Column Background Color"
+      },
+      {
+        "type": "color",
+        "id": "vip_table_active_tier_column_background_color",
+        "label": "Active Tier Column Background Color"
+      },
+      {
+        "type": "checkbox",
+        "id": "vip_table_th_background_color_enabled",
+        "label": "Enable Tier Background Color on headers"
+      },
+      {
+        "type": "checkbox",
+        "id": "vip_table_active_tier_background_color_enabled",
+        "label": "Enable Active Tier Background Color",
+        "default": true
+      },
+      {
+        "type": "range",
+        "id": "vip_table_tier_icon_size",
+        "min": 10,
+        "max": 100,
+        "step": 5,
+        "unit": "px",
+        "label": "Tier Icon Size",
+        "default": 50
+      },
+      {
+        "type": "range",
+        "id": "vip_table_tier_name_font_size",
+        "min": 10,
+        "max": 60,
+        "step": 1,
+        "unit": "px",
+        "label": "Tier Name Font Size",
+        "default": 22
+      },
+      {
+        "type": "range",
+        "id": "vip_table_tier_threshold_font_size",
+        "min": 10,
+        "max": 60,
+        "step": 1,
+        "unit": "px",
+        "label": "Tier Threshold Font Size",
+        "default": 14
+      },
+      {
+        "type": "range",
+        "id": "vip_table_tier_body_font_size",
+        "min": 10,
+        "max": 60,
+        "step": 1,
+        "unit": "px",
+        "label": "Table Font Size",
+        "default": 14
+      },
+      {
+        "type": "range",
+        "id": "vip_table_body_padding",
+        "min": 1,
+        "max": 50,
+        "step": 1,
+        "unit": "px",
+        "label": "Table Body Padding",
+        "default": 15
+      },
+      {
+        "type": "range",
+        "id": "vip_table_padding_top",
+        "min": 1,
+        "max": 100,
+        "step": 1,
+        "unit": "px",
+        "label": "Table Padding Top",
+        "default": 60
+      },
+      {
+        "type": "range",
+        "id": "vip_table_tier_thead_padding_top",
+        "min": 0,
+        "max": 100,
+        "step": 1,
+        "unit": "px",
+        "label": "<thead> Padding Top",
+        "default": 20
+      },
+      {
+        "type": "range",
+        "id": "vip_table_tier_thead_padding_bottom",
+        "min": 0,
+        "max": 100,
+        "step": 1,
+        "unit": "px",
+        "label": "<thead> Padding Bottom",
+        "default": 20
+      },
+      {
+        "type": "range",
+        "id": "vip_table_tier_name_padding",
+        "min": 0,
+        "max": 40,
+        "step": 1,
+        "unit": "px",
+        "label": "Tier Name Padding",
+        "default": 10
+      },
+      {
+        "type": "text",
+        "id": "vip_table_tier_td_border_bottom",
+        "label": "<td> Border Bottom CSS",
+        "default": "1px solid #000000"
+      }
+    ]
+  }
+{% endschema %}
+
+<style>
+  :root {
+    --rivo-vip-tiers-section-title-font-color: {{ block.settings.section_title_font_color }};
+    --rivo-vip-tiers-section-subtitle-font-color: {{ block.settings.section_subtitle_font_color }};
+    --rivo-vip-tier-table-padding-top: {{ block.settings.vip_table_padding_top }}px;
+    --rivo-vip-tier-table-body-padding: {{ block.settings.vip_table_body_padding }}px;
+    --rivo-vip-tier-table-thead-padding-top: {{ block.settings.vip_table_tier_thead_padding_top }}px;
+    --rivo-vip-tier-table-thead-padding-bottom: {{ block.settings.vip_table_tier_thead_padding_bottom }}px;
+    --rivo-vip-tier-table-column-perk-background-color: {{ block.settings.vip_table_perk_background_color }};
+    --rivo-vip-tier-table-column-perk-font-color: {{ block.settings.vip_table_perk_font_color }};
+    --rivo-vip-tier-table-body-font-size: {{ block.settings.vip_table_tier_body_font_size }}px;
+    --rivo-vip-tier-table-tier-name-font-size: {{ block.settings.vip_table_tier_name_font_size }}px;
+    --rivo-vip-tier-table-tier-name-padding: {{ block.settings.vip_table_tier_name_padding }}px;
+    --rivo-vip-tier-table-icon-size: {{ block.settings.vip_table_tier_icon_size }}px;
+    --rivo-vip-tier-table-tier-threshold-font-size: {{ block.settings.vip_table_tier_threshold_font_size }}px;
+    --rivo-vip-tier-first-column-background-color: {{ block.settings.vip_table_first_tier_column_background_color }};
+    --rivo-vip-tier-second-column-background-color: {{ block.settings.vip_table_second_tier_column_background_color }};
+    --rivo-vip-tier-third-column-background-color: {{ block.settings.vip_table_third_tier_column_background_color }};
+    --rivo-vip-tier-fourth-column-background-color: {{ block.settings.vip_table_fourth_tier_column_background_color }};
+    --rivo-vip-tier-active-column-background-color: {{ block.settings.vip_table_active_tier_column_background_color }};
+    --rivo-vip-tier-table-td-border-bottom: {{ block.settings.vip_table_tier_td_border_bottom }};
+  }
+</style>
+
+<div id="rivo-vip-tiers" class="rivo-content-wrapper" style="
+ background: {{ block.settings.background_color | default: "inherit" }};
+  {% if block.settings.background_image %}
+    background-image: url({{ block.settings.background_image | image_url }});
+  {% endif  %}
+">
+  <div class="rivo-lp-content">
+    {% if customer %}
+      <div class="rivo-lp-section-title" rivo-x-data rivo-x-html="$store.rivo_lp_translation.loyalty_page_vip_tiers_logged_in_title"></div>
+      <div class="rivo-lp-section-subtitle" rivo-x-cloak rivo-x-data rivo-x-show="$store.customer?.current_vip_tier_info?.tier?.name" rivo-x-html="$store.rivo_lp_translation.loyalty_page_vip_tiers_logged_in_subtitle"></div>
+    {% else %}
+      <div class="rivo-lp-section-title" rivo-x-data rivo-x-html="$store.rivo_lp_translation.loyalty_page_vip_tiers_logged_out_title"></div>
+      <div class="rivo-lp-section-subtitle" rivo-x-data rivo-x-html="$store.rivo_lp_translation.loyalty_page_vip_tiers_logged_out_subtitle"></div>
+    {% endif %}
+
+    {% if customer and block.settings.progress_bar_enabled %}
+      <div class="rivo-vip-tier-progress-container {% if block.settings.progress_bar_style == "multi_column" %}rivo-vip-tier-columns{% endif %}" rivo-x-data rivo-x-cloak rivo-x-show="$store.customer?.current_vip_tier_info?.next_tier || ($store.loy_config.vip_progress_block_show_highest_tier && $store.customer?.current_vip_tier_info?.highest_tier)">
+        <div class="rivo-vip-tier-progress-description">
+          <div class="rivo-vip-tier-progress-description-title" rivo-x-data rivo-x-html="$store.rivo_lp_translation.loyalty_page_vip_tiers_progress_column_title"></div>
+          <div class="rivo-vip-tier-progress-description-subtitle" rivo-x-data rivo-x-html="$store.customer?.current_vip_tier_info?.highest_tier ? ($store.translations.vip_tier_on_highest || '') : $store.rivo_lp_translation.loyalty_page_vip_tiers_progress_column_subtitle"></div>
+        </div>
+        <div class="rivo-vip-tier-progress-bar-wrapper">
+          {% if block.settings.progress_bar_label_style == "both_sides" %}
+            <div class="rivo-account-progress-labels rivo-account-progress-top-labels">
+              <div class="rivo-account-progress-current-tier-label-container">
+                <div class="rivo-progress-current-tier-label" rivo-x-data rivo-x-text="$store.customer?.current_vip_tier_info?.tier?.name"></div>
+              </div>
+              <div class="rivo-account-progress-next-tier-label-container" rivo-x-show="!$store.customer?.current_vip_tier_info?.highest_tier">
+                <div class="rivo-progress-next-tier-label" rivo-x-data rivo-x-text="$store.customer?.current_vip_tier_info?.next_tier?.name"></div>
+              </div>
+            </div>
+            <div class="rivo-account-progress-container">
+              <div class="rivo-account-progress-bar" rivo-x-data rivo-x-bind:style="'width: ' + ($store.customer.current_vip_tier_info?.highest_tier ? 100 : ((($store.customer.current_vip_tier_info?.percentage_to_next_tier || 0) < 7 ? 7 : ($store.customer.current_vip_tier_info?.percentage_to_next_tier || 0)))) + '%'" rivo-x-text="$store.customer.current_vip_tier_info?.highest_tier ? '100%' : (($store.customer.current_vip_tier_info?.percentage_to_next_tier || 0) + '%')"></div>
+            </div>
+            <div class="rivo-account-progress-labels rivo-account-progress-bottom-labels">
+              <div class="rivo-account-progress-current-tier-label-container">
+                <div class="rivo-progress-current-tier-label" rivo-x-data rivo-x-html="$store.customer?.current_vip_tier_info?.tier?.formatted_threshold || $store.customer?.current_vip_tier_info?.tier?.threshold"></div>
+              </div>
+              <div class="rivo-account-progress-next-tier-label-container" rivo-x-show="!$store.customer?.current_vip_tier_info?.highest_tier">
+                <div class="rivo-progress-next-tier-label" rivo-x-data rivo-x-html="$store.customer?.current_vip_tier_info?.next_tier?.formatted_threshold || $store.customer?.current_vip_tier_info?.next_tier?.threshold"></div>
+              </div>
+            </div>
+          {% else %}
+            <div class="rivo-account-progress-container">
+              <div class="rivo-account-progress-bar" rivo-x-data rivo-x-bind:style="'width: ' + ($store.customer.current_vip_tier_info?.highest_tier ? 100 : ((($store.customer.current_vip_tier_info?.percentage_to_next_tier || 0) < 7 ? 7 : ($store.customer.current_vip_tier_info?.percentage_to_next_tier || 0)))) + '%'" rivo-x-text="$store.customer.current_vip_tier_info?.highest_tier ? '100%' : (($store.customer.current_vip_tier_info?.percentage_to_next_tier || 0) + '%')"></div>
+            </div>
+            <div class="rivo-account-progress-labels">
+              <div class="rivo-account-progress-current-tier-label-container">
+                <div class="rivo-progress-current-tier-label" rivo-x-data rivo-x-html="$store.customer?.current_vip_tier_info?.tier?.formatted_threshold || $store.customer?.current_vip_tier_info?.tier?.threshold"></div>
+                <div class="rivo-progress-current-tier-label" rivo-x-data rivo-x-html="$store.customer?.current_vip_tier_info?.tier?.name"></div>
+              </div>
+              <div class="rivo-account-progress-next-tier-label-container" rivo-x-show="!$store.customer?.current_vip_tier_info?.highest_tier">
+                <div class="rivo-progress-next-tier-label" rivo-x-data rivo-x-html="$store.customer?.current_vip_tier_info?.next_tier?.formatted_threshold || $store.customer?.current_vip_tier_info?.next_tier?.threshold"></div>
+                <div class="rivo-progress-next-tier-label" rivo-x-data rivo-x-html="$store.customer?.current_vip_tier_info?.next_tier?.name"></div>
+              </div>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+    {% endif %}
+
+    <div class="rivo-vip-tier-container" rivo-x-data rivo-x-show="$store.loy_config.vip_tiers">
+      <table class="rivo-vip-tier-table">
+        <thead class="rivo-vip-tier-table-thead">
+          <tr class="rivo-vip-tier-table-thead-row">
+            <th class="rivo-vip-tier-table-thead-first-cell" scope="col" aria-label="Tier perks"></th>
+            <template rivo-x-for="(tier, index) in $store.loy_config.vip_tiers">
+              <th
+              scope="col"
+              {% if block.settings.vip_table_th_background_color_enabled %}
+                rivo-x-bind:class="[
+                  'rivo-vip-tier-table-thead-tier-cell',
+                  'rivo-active-tier-header-color-enabled',
+                  'rivo-tier-column-' + (index + 1),
+                  {% if block.settings.vip_table_active_tier_background_color_enabled %}
+                    (index + 1) === $store.customer?.current_vip_tier_info?.tier_index ? 'rivo-vip-tier-active' : ''
+                  {% endif %}
+                ]"
+              {% else %}
+                rivo-x-bind:class="'rivo-vip-tier-table-thead-tier-cell rivo-tier-column-' + (index + 1)"
+              {% endif %}
+              >
+                <div class="rivo-th-cell-content">
+                  <span class="rivo-th-tier-image" rivo-x-html="tier.icon" aria-hidden="true"></span>
+                  <span class="rivo-th-tier-name" rivo-x-text="tier.name"></span>
+                  <span class="rivo-th-tier-threshold" rivo-x-html="$store.rivo_lp_translation['loyalty_page_vip_tier_' + (index + 1) + '_threshold_text']"></span>
+                </div>
+              </th>
+            </template>
+          </tr>
+        </thead>
+        <tbody class="rivo-vip-tier-table-tbody">
+          <template rivo-x-for="row in $store.loy_config.loyalty_landing_page_settings.vip_tiers_table_data">
+            <tr class="rivo-vip-tier-table-tbody-row">
+              <td class="rivo-vip-tier-table-row-perk-name" rivo-x-html="row.perk"></td>
+              <template rivo-x-for="(vip_tier, index) in row.tiers" :key="'tier-' + row.perk + '-' + vip_tier.id">
+                <td rivo-x-bind:class="[
+                  'rivo-vip-tier-table-row-perk-value',
+                  'rivo-tier-column-' + (index + 1),
+                  {% if block.settings.vip_table_active_tier_background_color_enabled %}
+                    vip_tier.id == $store.customer?.current_vip_tier_info?.tier?.id ? 'rivo-vip-tier-active' : ''
+                  {% endif %}
+                ]" rivo-x-html="vip_tier.value"></td>
+              </template>
+            </tr>
+          </template>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

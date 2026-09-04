@@ -1,0 +1,68 @@
+{% schema %}
+  {
+    "name": "Rivo: Ways to Earn",
+    "target": "section",
+    "class": "rivo-lp-section",
+    "available_if": "{{ app.metafields.rivo_config.lp_builder_enabled }}",
+    "settings": [
+      {
+        "type": "header",
+        "content": "_____________________________________",
+        "info": "Leave blank to use the default page styles, Edit text from inside the app [here](https://admin.shopify.com/apps/rivo-loyalty/onsite/loyalty_landing_page)"
+      },
+      {
+        "type": "color_background",
+        "id": "background_color",
+        "label": "Background"
+      },
+      {
+        "label": "Background Image",
+        "id": "background_image",
+        "type": "image_picker"
+      },
+      {
+        "type": "color",
+        "id": "section_title_font_color",
+        "label": "Section Title Color"
+      },
+      {
+        "type": "color",
+        "id": "section_subtitle_font_color",
+        "label": "Section Subtitle Color"
+      }
+    ]
+  }
+{% endschema %}
+
+<style>
+  :root {
+    --rivo-ways-to-earn-section-title-font-color: {{ block.settings.section_title_font_color }};
+    --rivo-ways-to-earn-section-subtitle-font-color: {{ block.settings.section_subtitle_font_color }};
+  }
+</style>
+
+<div id="rivo-ways-to-earn" class="rivo-content-wrapper" style="
+  background: {{ block.settings.background_color | default: "inherit" }};
+  {% if block.settings.background_image %}
+    background-image: url({{ block.settings.background_image | image_url }});
+  {% endif  %}
+  ">
+  <div class="rivo-lp-content">
+    <div class="rivo-lp-section-title" rivo-x-data rivo-x-html="$store.rivo_lp_translation.loyalty_page_ways_to_earn_title"></div>
+    <div class="rivo-lp-section-subtitle" rivo-x-data rivo-x-html="$store.rivo_lp_translation.loyalty_page_ways_to_earn_subtitle"></div>
+    <div class="rivo-lp-cards-container rivo-points-purchases" rivo-x-data {% if customer %} rivo-x-show="$store.customer.data_loaded" {% endif %}>
+      <template rivo-x-for="way_to_earn in $store.loy_config.ways_to_earn">
+        <button class="rivo-card" rivo-x-bind:id="'rivo-earning-rule-' + way_to_earn.id" rivo-x-bind:class="{'completed': way_to_earn.isCompleted, 'rivo-no-click': $store.customer && !way_to_earn.canShowModal}" rivo-x-on:click="window.handleWayToEarnClick(way_to_earn)">
+          <div class="rivo-card-icon" rivo-x-html="way_to_earn.icon">
+          </div>
+          <div class="rivo-card-body">
+            <div class="rivo-card-title" rivo-x-text="way_to_earn.title"></div>
+            <div class="rivo-card-description" rivo-x-html="way_to_earn.desc"></div>
+            <div class="rivo-arrow-icon" rivo-x-show="!way_to_earn.isCompleted && (!$store.customer || way_to_earn.canShowModal)" rivo-x-html="$store.icons.arrow"></div>
+            <div class="rivo-completed" rivo-x-show="way_to_earn.isCompleted" rivo-x-html="$store.icons.completed"></div>
+          </div>
+        </button>
+      </template>
+    </div>
+  </div>
+</div>

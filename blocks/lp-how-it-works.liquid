@@ -1,0 +1,385 @@
+{% schema %}
+  {
+    "name": "Rivo: How it Works",
+    "target": "section",
+    "class": "rivo-lp-section",
+    "available_if": "{{ app.metafields.rivo_config.lp_builder_enabled }}",
+    "settings": [
+      {
+        "type": "header",
+        "content": "How it works / Activity section",
+        "info": "Edit text from inside the app [here](https://admin.shopify.com/apps/rivo-loyalty/onsite/loyalty_landing_page)"
+      },
+      {
+        "type": "color_background",
+        "id": "background_color",
+        "label": "Background"
+      },
+      {
+        "type": "color",
+        "id": "section_title_font_color",
+        "label": "Section Title Color"
+      },
+      {
+        "type": "color",
+        "id": "section_subtitle_font_color",
+        "label": "Section Subtitle Color"
+      },
+      {
+        "type": "header",
+        "content": "_____________________________________"
+      },
+      {
+        "type": "header",
+        "content": "Steps",
+        "info": "Settings for the How it works steps"
+      },
+      {
+        "type": "range",
+        "id": "step_number_title_font_size",
+        "min": 10,
+        "max": 80,
+        "step": 1,
+        "unit": "px",
+        "label": "Step Title Font Size",
+        "default": 26
+      },
+      {
+        "type": "range",
+        "id": "step_number_subtitle_font_size",
+        "min": 8,
+        "max": 40,
+        "step": 1,
+        "unit": "px",
+        "label": "Step Subtitle Font Size",
+        "default": 16
+      },
+      {
+        "type": "color",
+        "id": "step_font_color",
+        "label": "Steps Font Color"
+      },
+      {
+        "label": "Step Number Type",
+        "id": "step_number_type",
+        "type": "select",
+        "options": [
+          {
+            "value": "basic",
+            "label": "Basic"
+          },
+          {
+            "value": "border",
+            "label": "Bordered"
+          },
+          {
+            "value": "images",
+            "label": "Images"
+          }
+        ],
+        "default": "border"
+      },
+      {
+        "type": "range",
+        "id": "step_image_height",
+        "min": 50,
+        "max": 300,
+        "step": 10,
+        "unit": "px",
+        "label": "Step Image Height",
+        "default": 200
+      },
+      {
+        "label": "Step 1 Image",
+        "id": "step_1_image",
+        "type": "image_picker"
+      },
+      {
+        "label": "Step 2 Image",
+        "id": "step_2_image",
+        "type": "image_picker"
+      },
+      {
+        "label": "Step 3 Image",
+        "id": "step_3_image",
+        "type": "image_picker"
+      }
+    ]
+  }
+{% endschema %}
+
+<style>
+  :root {
+    --rivo-step-title-font-size: {{ block.settings.step_number_title_font_size }}px;
+    --rivo-step-subtitle-font-size: {{ block.settings.step_number_subtitle_font_size }}px;
+    --rivo-step-font-color: {{ block.settings.step_font_color }};
+    --rivo-step-image-height: {{ block.settings.step_image_height }}px;
+    --rivo-how-it-works-section-title-font-color: {{ block.settings.section_title_font_color }};
+    --rivo-how-it-works-section-subtitle-font-color: {{ block.settings.section_subtitle_font_color }};
+  }
+</style>
+
+{% assign program_type = "loyalty" %}
+{% if template == "page.rivo-membership-landing-page" %} {% assign program_type = "membership" %} {% endif %}
+{% assign translations = shop.metafields.ba_loy.config.translations %}
+{% assign locale = request.locale.iso_code | default: "en" %}
+{% assign locale_translations = shop.metafields.rivo_translation.config.loyalty_landing_page[locale] | default: shop.metafields.rivo_translation.config.loyalty_landing_page["en"] | default: shop.metafields.ba_loy.config.translations %}
+{% if customer %}
+  {% assign can_show_activity = true %}
+{% else %}
+  {% assign can_show_activity = false %}
+{% endif %}
+{% if program_type == "membership" %}
+  {% if customer.tags contains "Rivo Subscriber" %}
+    {% assign can_show_activity = true %}
+  {% else %}
+    {% assign can_show_activity = false %}
+  {% endif %}
+{% endif %}
+
+{% if block.settings.rivo_preview_logged_in %}
+  {% capture customer %}
+    {
+      "id": "123",
+      "email": "test@example.com",
+      "first_name": "John",
+      "tags": ["Rivo Subscriber"]
+    }
+  {% endcapture %}
+{% endif %}
+
+
+{% if can_show_activity %}
+
+  <div class="rivo-lp-section">
+    <div id="rivo-lp-explainer" class="rivo-content-wrapper" style="background: {{ block.settings.background_color | default: "inherit" }};">
+      <div class="rivo-lp-content">
+        <div class="rivo-activity">
+
+        {% if program_type == "membership" %}
+          <div class="rivo-lp-skeleton-loader" rivo-x-data rivo-x-show="typeof $store.customer.credits_tally !== 'number'" style="width: 80%; margin-top: 20px;margin-bottom:20px;"></div>
+          <div class="rivo-lp-section-title" rivo-x-cloak rivo-x-data rivo-x-show="typeof $store.customer.credits_tally === 'number'" rivo-x-html="$store.translations.membership_page_explainer_is_subscriber_title"></div>
+          <div class="rivo-points-expiry" rivo-x-cloak rivo-x-data rivo-x-show="$store.customer.data_loaded && $store.customer.credits_expiry" rivo-x-html="$store.translations.membership_page_activity_expiration_warning"></div>
+          <div class="rivo-lp-section-subtitle" rivo-x-cloak rivo-x-data rivo-x-show="typeof $store.customer.credits_tally === 'number'" rivo-x-html="$store.translations.membership_page_explainer_is_subscriber_subtitle"></div>
+        {% else %}
+          <div class="rivo-lp-skeleton-loader" rivo-x-data rivo-x-show="typeof $store.customer.points_tally !== 'number'" style="width: 80%; margin-top: 20px;margin-bottom:20px;"></div>
+          <div class="rivo-lp-section-title" rivo-x-cloak rivo-x-data rivo-x-show="typeof $store.customer.points_tally === 'number'" rivo-x-html="$store.rivo_lp_translation.loyalty_page_explainer_logged_in_title"></div>
+          <div class="rivo-points-expiry" rivo-x-cloak rivo-x-data rivo-x-show="$store.customer.data_loaded && $store.customer.points_expiry" rivo-x-html="$store.rivo_lp_translation.loyalty_page_activity_expiration_warning"></div>
+          <div class="rivo-lp-section-subtitle" rivo-x-cloak rivo-x-data rivo-x-show="typeof $store.customer.points_tally === 'number'" rivo-x-html="$store.rivo_lp_translation.loyalty_page_explainer_logged_in_subtitle"></div>
+        {% endif %}
+          <div class="rivo-lp-skeleton-loader" rivo-x-data rivo-x-show="!$store.customer.data_loaded" style="width: 400px;"></div>
+          <div class="rivo-lp-customer-activity">
+            <table id="points-logs-activity" rivo-x-data="$store.customer.points_logs">
+              {% assign activity_table_colspan = "3 + ($store.loy_config.order_earnings_delay_in_seconds ? 1 : 0) + (($store.loy_config.points_per_points_log_expiry_enabled || $store.loy_config.credits_per_points_log_expiry_enabled) ? 1 : 0)" %}
+              <thead>
+                <tr>
+                  {% if program_type == "membership" %}
+                    <th>{{ translations.membership_page_activity_table_header_action }}</th>
+                    {% if shop.metafields.ba_loy.config.order_earnings_delay_in_seconds %}
+                      <th class="rivo-text-right" rivo-x-data rivo-x-text="$store.translations.activity_table_header_status">{{ translations.activity_table_header_status }}</th>
+                    {% endif %}
+                    <th class="rivo-text-right">{{ translations.membership_page_activity_table_header_earnings }}</th>
+                    <th class="rivo-text-right">{{ translations.membership_page_activity_table_header_date }}</th>
+                    <th class="rivo-text-right" rivo-x-data rivo-x-show="$store.loy_config.points_per_points_log_expiry_enabled || $store.loy_config.credits_per_points_log_expiry_enabled">{{ translations.membership_page_activity_table_header_expiration }}</th>
+                  {% else %}
+                    <th>{{ locale_translations.loyalty_page_activity_table_header_action }}</th>
+                    {% if shop.metafields.ba_loy.config.order_earnings_delay_in_seconds %}
+                      <th class="rivo-text-right" rivo-x-data rivo-x-text="$store.translations.activity_table_header_status">{{ translations.activity_table_header_status }}</th>
+                    {% endif %}
+                    <th class="rivo-text-right">{{ locale_translations.loyalty_page_activity_table_header_earnings }}</th>
+                    <th class="rivo-text-right">{{ locale_translations.loyalty_page_activity_table_header_date }}</th>
+                    <th class="rivo-text-right" rivo-x-data rivo-x-show="$store.loy_config.points_per_points_log_expiry_enabled || $store.loy_config.credits_per_points_log_expiry_enabled">{{ locale_translations.loyalty_page_activity_table_header_expiration }}</th>
+                  {% endif %}
+                </tr>
+              </thead>
+              <tbody>
+                <template rivo-x-if="!$store.customer.points_logs">
+                  <tr><td rivo-x-bind:colspan="{{ activity_table_colspan }}"><div class="rivo-lp-skeleton-loader">.</div></td></tr>
+                </template>
+                <template rivo-x-if="!$store.customer.points_logs">
+                  <tr><td rivo-x-bind:colspan="{{ activity_table_colspan }}"><div class="rivo-lp-skeleton-loader">.</div></td></tr>
+                </template>
+                <template rivo-x-if="!$store.customer.points_logs">
+                  <tr><td rivo-x-bind:colspan="{{ activity_table_colspan }}"><div class="rivo-lp-skeleton-loader">.</div></td></tr>
+                </template>
+                <template rivo-x-if="$store.customer?.points_logs && $store.customer.points_logs.length === 0">
+                  {% if program_type == "membership" %}
+                    <tr><td rivo-x-bind:colspan="{{ activity_table_colspan }}">{{ translations.membership_page_activity_table_no_activity }}</td></tr>
+                  {% else %}
+                    <tr><td rivo-x-bind:colspan="{{ activity_table_colspan }}">{{ locale_translations.loyalty_page_activity_table_no_activity }}</td></tr>
+                  {% endif %}
+                </template>
+                <template rivo-x-for="log in $store.customer.points_logs">
+                  <tr>
+                    <td rivo-x-text="log.external_note"></td>
+                    {% if shop.metafields.ba_loy.config.order_earnings_delay_in_seconds %}
+                      <td class="rivo-text-right" rivo-x-html="log.status"></td>
+                    {% endif %}
+                    <td class="rivo-text-right" rivo-x-html="window.pointsLogText(log)"></td>
+                    <td class="rivo-text-right" rivo-x-text="log.pretty_applied_at"></td>
+                    <td class="rivo-text-right" rivo-x-show="$store.loy_config.points_per_points_log_expiry_enabled || $store.loy_config.credits_per_points_log_expiry_enabled" rivo-x-text="log.pretty_expires_at || '-'"></td>
+                  </tr>
+                </template>
+              </tbody>
+            </table>
+            <div class="rivo-points-table-load-more-container" rivo-x-data rivo-x-cloak rivo-x-show="$store.customer?.points_logs_pagination?.has_more">
+              <button
+                class="rivo-points-table-load-more-button"
+                rivo-x-on:click="window.loadMorePointsLogs()"
+                rivo-x-bind:disabled="$store.customer?.points_logs_pagination?.is_loading"
+              >
+                <span rivo-x-show="!$store.customer?.points_logs_pagination?.is_loading" rivo-x-data rivo-x-text="$store.translations.general_show_more"></span>
+                <template rivo-x-if="$store.customer?.points_logs_pagination?.is_loading">
+                  <span class="rivo-spinner"></span>
+                </template>
+              </button>
+            </div>
+            {% if program_type == "membership" %}
+              <template id="rivo-legacy-membership-actions" rivo-x-if="$store.customer.membership?.status == 'active' || $store.customer.membership?.status == 'pending_cancellation'">
+                <div class="rivo-lp-membership-status">
+                  <div class="rivo-lp-membership-status-row">
+                    <div class="rivo-lp-membership-status-info">
+                      <h4 class="rivo-lp-membership-status-title" rivo-x-data rivo-x-html="$store.translations.membership_page_status_is_subscriber_title"></h4>
+                      <template rivo-x-if="$store.customer.membership?.status == 'active'">
+                        <p class="rivo-lp-membership-status-subtitle" rivo-x-data rivo-x-html="$store.translations.membership_page_status_is_subscriber_subtitle"></p>
+                      </template>
+                      <template rivo-x-if="$store.customer.membership?.status == 'pending_cancellation'">
+                        <p class="rivo-lp-membership-status-subtitle" rivo-x-data rivo-x-html="$store.translations.membership_page_status_pending_cancellation_subtitle"></p>
+                      </template>
+                    </div>
+                    <div class="rivo-lp-membership-status-actions">
+                      <a href="javascript:void(0);" rivo-x-show="$store.customer.membership?.status == 'active'" class="rivo-lp-membership-update-payment-link" rivo-x-on:click="window.rivoOpenUpdatePaymentMethodModal()" rivo-x-data rivo-x-html="$store.translations.membership_page_status_update_payment_link_text"></a>
+                      <a href="javascript:void(0);" rivo-x-show="$store.customer.membership?.status == 'active'" class="rivo-lp-membership-cancel-membership-link" rivo-x-on:click="window.rivoOpenCancelMembershipModal()" rivo-x-data rivo-x-html="$store.translations.membership_page_status_cancel_membership_link_text"></a>
+                      <a href="javascript:void(0);" rivo-x-show="$store.customer.membership?.status == 'pending_cancellation'" class="rivo-lp-membership-rejoin-link" rivo-x-on:click="window.rivoRejoinPendingMembershipCancellation()" rivo-x-data rivo-x-html="$store.translations.membership_page_status_rejoin_membership_link_text"></a>
+                    </div>
+                  </div>
+                </div>
+              </template>
+            {% endif %}
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {% unless program_type == "membership" %}
+    <div class="rivo-lp-section">
+      <div id="rivo-lp-my-rewards" class="rivo-content-wrapper" style="background: {{ block.settings.background_color | default: "inherit" }};">
+        <div class="rivo-lp-content">
+          <div class="rivo-lp-section-title" rivo-x-data rivo-x-html="$store.rivo_lp_translation.loyalty_page_rewards_title"></div>
+          <div class="rivo-lp-section-subtitle" rivo-x-cloak rivo-x-data rivo-x-show="$store.customer?.points_purchases && $store.customer?.points_purchases.length > 0" rivo-x-html="$store.rivo_lp_translation.loyalty_page_rewards_subtitle"></div>
+          <div class="rivo-lp-section-subtitle" rivo-x-cloak rivo-x-data rivo-x-show="$store.customer?.points_purchases && $store.customer?.points_purchases.length === 0" rivo-x-html="$store.rivo_lp_translation.loyalty_page_rewards_no_rewards"></div>
+          <div class="rivo-lp-cards-container rivo-points-purchases" rivo-x-data="$store.customer?.points_purchases">
+
+            <template rivo-x-if="!$store.customer.data_loaded">
+              <div class="rivo-lp-skeleton-loader"></div>
+            </template>
+            <template rivo-x-for="points_purchase in $store.customer.points_purchases">
+              <button class="rivo-card" rivo-x-bind:id="'rivo-reward-' + points_purchase?.reward?.id" rivo-x-on:click="window.renderPointsPurchaseModal(points_purchase);">
+                <div class="rivo-card-icon" rivo-x-html="points_purchase.icon"></div>
+                <div class="rivo-card-body">
+                  <div class="rivo-card-title" rivo-x-text="points_purchase.name"></div>
+                  <div class="rivo-card-description" rivo-x-text="points_purchase.description"></div>
+                  <div class="rivo-arrow-icon" rivo-x-html="$store.icons.arrow"></div>
+                </div>
+              </button>
+            </template>
+          </div>
+        </div>
+      </div>
+    </div>
+  {% endunless %}
+
+{% else %}
+  <div class="rivo-lp-section">
+    <div id="rivo-lp-explainer" class="rivo-content-wrapper" style="background: {{ block.settings.background_color | default: "inherit" }};">
+      <div class="rivo-lp-content">
+        <div id="rivo-how-it-works" class="step-type-{{ block.settings.step_number_type }}">
+          <div class="rivo-lp-section-title">
+            {% if program_type == "membership" %}
+              {% if customer.tags contains "Rivo Subscriber" %}
+                {{ translations.membership_page_explainer_is_subscriber_title }}
+              {% else %}
+                {{ translations.membership_page_explainer_non_subscriber_title }}
+              {% endif %}
+            {% else %}
+              {{ locale_translations.loyalty_page_explainer_logged_out_title }}
+            {% endif %}
+          </div>
+          <div class="rivo-how-it-works-steps">
+            <div class="rivo-first-step rivo-step-item">
+              {% if block.settings.step_number_type == "images" %}
+                <div class="rivo-how-it-works-step-image">
+                  <img src="{{ block.settings.step_1_image | image_url }}" width="auto" height="auto" alt="{{ block.settings.step_1_image.alt | escape }}" />
+                </div>
+              {% else %}
+                <div class="rivo-how-it-works-step-number"> 1 </div>
+              {% endif %}
+              <div class="rivo-how-it-works-step-title">
+                {% if program_type == "membership" %}
+                  {{ translations.membership_page_explainer_step_1_title }}
+                {% else %}
+                  {{ locale_translations.loyalty_page_explainer_step_1_title }}
+                {% endif %}
+              </div>
+              <div class="rivo-how-it-works-step-subtitle">
+                {% if program_type == "membership" %}
+                  {{ translations.membership_page_explainer_step_1_subtitle }}
+                {% else %}
+                  {{ locale_translations.loyalty_page_explainer_step_1_subtitle }}
+                {% endif %}
+              </div>
+            </div>
+            <div class="rivo-second-step rivo-step-item">
+              {% if block.settings.step_number_type == "images" %}
+                <div class="rivo-how-it-works-step-image">
+                  <img src="{{ block.settings.step_2_image | image_url }}" width="auto" height="auto" alt="{{ block.settings.step_2_image.alt | escape }}" />
+                </div>
+              {% else %}
+                <div class="rivo-how-it-works-step-number"> 2 </div>
+              {% endif %}
+              <div class="rivo-how-it-works-step-title">
+                {% if program_type == "membership" %}
+                  {{ translations.membership_page_explainer_step_2_title }}
+                {% else %}
+                  {{ locale_translations.loyalty_page_explainer_step_2_title }}
+                {% endif %}
+              </div>
+              <div class="rivo-how-it-works-step-subtitle">
+                {% if program_type == "membership" %}
+                  {{ translations.membership_page_explainer_step_2_subtitle }}
+                {% else %}
+                  {{ locale_translations.loyalty_page_explainer_step_2_subtitle }}
+                {% endif %}
+              </div>
+            </div>
+            <div class="rivo-third-step rivo-step-item">
+              {% if block.settings.step_number_type == "images" %}
+                <div class="rivo-how-it-works-step-image">
+                  <img src="{{ block.settings.step_3_image | image_url }}" width="auto" height="auto" alt="{{ block.settings.step_3_image.alt | escape }}" />
+                </div>
+              {% else %}
+                <div class="rivo-how-it-works-step-number"> 3 </div>
+              {% endif %}
+              <div class="rivo-how-it-works-step-title">
+                {% if program_type == "membership" %}
+                  {{ translations.membership_page_explainer_step_3_title }}
+                {% else %}
+                  {{ locale_translations.loyalty_page_explainer_step_3_title }}
+                {% endif %}
+              </div>
+              <div class="rivo-how-it-works-step-subtitle">
+                {% if program_type == "membership" %}
+                  {{ translations.membership_page_explainer_step_3_subtitle }}
+                {% else %}
+                  {{ locale_translations.loyalty_page_explainer_step_3_subtitle }}
+                {% endif %}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endif %}

@@ -1,0 +1,74 @@
+{% schema %}
+  {
+    "name": "Rivo: Membership Benefits",
+    "target": "section",
+    "class": "rivo-lp-section",
+    "available_if": "{{ app.metafields.rivo_config.lp_builder_enabled }}",
+    "settings": [
+      {
+        "type": "header",
+        "content": "Membership Benefits section",
+        "info": "Edit text from inside the app [here](https://admin.shopify.com/apps/rivo-loyalty/onsite/membership_landing_page)"
+      },
+      {
+        "type": "color_background",
+        "id": "background_color",
+        "label": "Background"
+      },
+      {
+        "label": "Background Image",
+        "id": "background_image",
+        "type": "image_picker"
+      },
+      {
+        "type": "color",
+        "id": "section_title_font_color",
+        "label": "Section Title Color"
+      },
+      {
+        "type": "color",
+        "id": "section_subtitle_font_color",
+        "label": "Section Subtitle Color"
+      }
+    ]
+  }
+{% endschema %}
+
+<style>
+  :root {
+    --rivo-membership-benefits-section-title-font-color: {{ block.settings.section_title_font_color }};
+    --rivo-membership-benefits-section-subtitle-font-color: {{ block.settings.section_subtitle_font_color }};
+  }
+</style>
+
+{% assign translations = shop.metafields.ba_loy.config.translations %}
+
+<div id="rivo-lp-membership-benefits" class="rivo-content-wrapper" style="
+  background: {{ block.settings.background_color | default: "inherit" }};
+  {% if block.settings.background_image %}
+    background-image: url({{ block.settings.background_image | image_url }});
+  {% endif  %}
+  ">
+  <div class="rivo-lp-content">
+    <div class="rivo-lp-section-title">
+      {{ translations.membership_page_benefits_title }}
+    </div>
+    <div class="rivo-lp-section-subtitle">
+      {{ translations.membership_page_benefits_subtitle }}
+    </div>
+
+    <div class="rivo-lp-cards-container rivo-membership-benefits" rivo-x-data>
+      <template rivo-x-for="benefit in $store.loy_config.membership_benefits">
+        <button class="rivo-card">
+          <div class="rivo-card-icon" rivo-x-html="benefit.icon">
+          </div>
+          <div class="rivo-card-body">
+            <div class="rivo-card-title" rivo-x-html="benefit.title"></div>
+            <div class="rivo-card-description" rivo-x-html="benefit.description"></div>
+          </div>
+        </button>
+      </template>
+    </div>
+  </div>
+</div>
+

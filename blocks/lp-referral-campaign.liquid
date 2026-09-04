@@ -1,0 +1,38 @@
+{% schema %}
+  {
+    "name": "Rivo: Referral Campaign",
+    "target": "section",
+    "class": "rivo-lp-section",
+    "available_if": "{{ app.metafields.rivo_config.lp_builder_enabled }}",
+    "settings": [
+      {
+        "type": "color_background",
+        "id": "background_color",
+        "label": "Background"
+      },
+      {
+        "type": "header",
+        "content": "_____________________________________"
+      },
+      {
+        "type": "header",
+        "content": "Referral Campaign"
+      },
+      {
+        "type": "text",
+        "id": "referral_campaign_id",
+        "label": "Referral Campaign ID - Will show default campaign if blank."
+      }
+    ]
+  }
+{% endschema %}
+
+{% assign ref_id = block.settings.referral_campaign_id | default: shop.metafields.ba_loy.config.referral_campaigns.first.id %}
+
+{% if ref_id %}
+  <div id="rivo-lp-referral-campaign" class="rivo-content-wrapper" style="background: {{ block.settings.background_color | default: "inherit" }};">
+    <div class="rivo-lp-content">
+      <div id="rivo-referral-campaign-{{ref_id}}"></div>
+    </div>
+  </div>
+{% endif %}

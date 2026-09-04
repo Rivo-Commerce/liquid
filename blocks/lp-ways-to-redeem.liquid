@@ -1,0 +1,61 @@
+{% schema %}
+  {
+    "name": "Rivo: Ways to Redeem",
+    "target": "section",
+    "class": "rivo-lp-section",
+    "available_if": "{{ app.metafields.rivo_config.lp_builder_enabled }}",
+    "settings": [
+      {
+        "type": "header",
+        "content": "Ways to Redeem Section",
+        "info": "Edit text from inside the app [here](https://admin.shopify.com/apps/rivo-loyalty/onsite/loyalty_landing_page)"
+      },
+      {
+        "type": "color_background",
+        "id": "background_color",
+        "label": "Background"
+      },
+      {
+        "type": "color",
+        "id": "section_title_font_color",
+        "label": "Section Title Color"
+      },
+      {
+        "type": "color",
+        "id": "section_subtitle_font_color",
+        "label": "Section Subtitle Color"
+      }
+    ]
+  }
+{% endschema %}
+
+<style>
+  :root {
+    --rivo-ways-to-redeem-section-title-font-color: {{ block.settings.section_title_font_color }};
+    --rivo-ways-to-redeem-section-subtitle-font-color: {{ block.settings.section_subtitle_font_color }};
+  }
+</style>
+
+<div id="rivo-ways-to-redeem" class="rivo-content-wrapper" style="
+  background: {{ block.settings.background_color | default: "inherit" }};
+  {% if block.settings.background_image %}
+    background-image: url({{ block.settings.background_image | image_url }});
+  {% endif  %}
+">
+  <div class="rivo-lp-content">
+    <div class="rivo-lp-section-title" rivo-x-data rivo-x-html="$store.rivo_lp_translation.loyalty_page_ways_to_redeem_title"></div>
+    <div class="rivo-lp-section-subtitle" rivo-x-data rivo-x-html="$store.rivo_lp_translation.loyalty_page_ways_to_redeem_subtitle"></div>
+    <div class="rivo-lp-cards-container rivo-rewards" rivo-x-data="$store.ways_to_earn" rivo-x-show="$store.loy_config.rewards">
+      <template rivo-x-for="reward in $store.loy_config.rewards">
+        <button class="rivo-card" rivo-x-bind:id="'rivo-reward-' + reward.id" rivo-x-on:click="window.renderRewardModal(reward)" rivo-x-bind:aria-label="'Redeem ' + reward.name">
+          <div class="rivo-card-icon" rivo-x-html="reward.icon" aria-hidden="true"></div>
+          <div class="rivo-card-body">
+            <div class="rivo-card-title" rivo-x-text="reward.name"></div>
+            <div class="rivo-card-description" rivo-x-text="reward.description"></div>
+            <div class="rivo-arrow-icon" rivo-x-html="$store.icons.arrow"></div>
+          </div>
+        </button>
+      </template>
+    </div>
+  </div>
+</div>

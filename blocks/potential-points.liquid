@@ -1,0 +1,119 @@
+{%- assign potential_points_config = shop.metafields.ba_loy.config.frontend.potential_points.order_placed -%}
+{%- assign potential_multi_points_config = potential_points_config.multi_balance_settings_by_tiers -%}
+{%- assign potential_points = 0 -%}
+{%- assign customer_can_view = true -%}
+
+{%- if block.settings.logged_out_only and customer -%}
+  {%- assign customer_can_view = false -%}
+{%- endif -%}
+
+{%- if customer -%}
+  {%- assign customer_tier_name = customer.metafields.custom.rivo.value.vip_tier -%}
+{%- endif -%}
+
+{%- if customer_can_view and potential_points_config.enabled -%}
+
+  {%- if potential_points_config.points_type == "multiplier" -%}
+    {%- if potential_multi_points_config[customer_tier_name] -%}
+      {%- assign potential_points = product.price | divided_by: 100.0 | round | divided_by: potential_multi_points_config[customer_tier_name].currency_base_amount | round | times: potential_multi_points_config[customer_tier_name].balance_amount -%}
+    {%- else -%}
+      {%- assign potential_points = product.price | divided_by: 100.0 | round | divided_by: potential_points_config.currency_base_amount | round | times: potential_points_config.points_amount -%}
+    {%- endif -%}
+  {%- else -%}
+    {%- if potential_multi_points_config[customer_tier_name] -%}
+      {%- assign potential_points = potential_multi_points_config[customer_tier_name].balance_amount -%}
+    {%- else -%}
+      {%- assign potential_points = potential_points_config.points_amount -%}
+    {%- endif -%}
+  {%- endif -%}
+
+  {% capture potential_points_html %}<span class='order-placed-potential-points-amount'>{{potential_points}}</span>{% endcapture %}
+
+  {% capture panel_style %}
+    {%- if block.settings.show_icon -%}display: flex; gap: 20px;{%- endif -%}
+  {% endcapture %}
+
+  <style type="text/css">
+    {{ block.settings.custom_css }}
+  </style>
+
+  <div id="loy-potential-points" style="background-color: {{ block.settings.panel_color }}; padding: {{ block.settings.panel_padding }}px; {{ panel_style }}">
+    {%- if block.settings.show_icon -%}
+      <div id="potential-points-icon" style="margin: auto;">
+        {{ block.settings.icon | image_url: width: 50 | image_tag: class: 'points-icon', loading: 'lazy' }}
+      </div>
+    {%- endif -%}
+    <div id="potential-points-text">
+      <h3>{{ block.settings.title | replace: "[potential_points]", potential_points_html }}</h3>
+      <p>{{ block.settings.subtext | replace: "[potential_points]", potential_points_html }}</p>
+    </div>
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Potential Loyalty Points",
+  "templates": ["product"],
+  "target": "section",
+  "settings": [
+    {
+      "label": "Panel Color",
+      "id": "panel_color",
+      "type": "color",
+      "default": "#FFFFFF"
+    },
+    {
+      "label": "Padding Size",
+      "id": "panel_padding",
+      "type": "range",
+      "min": 0,
+      "max": 25,
+      "step": 1,
+      "unit": "px",
+      "default": 10
+    },
+    {
+      "label": "Title",
+      "id": "title",
+      "type": "text",
+      "default": "Order and get [potential_points] reward points"
+    },
+    {
+      "label": "Subtext",
+      "id": "subtext",
+      "type": "inline_richtext",
+      "default": "Earn points by signing up for our rewards program"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_icon",
+      "label": "Show Icon",
+      "default": false
+    },
+    {
+      "label": "Icon",
+      "id": "icon",
+      "type": "image_picker"
+    },
+    {
+      "type": "checkbox",
+      "id": "logged_out_only",
+      "label": "Only show to logged out customers",
+      "default": false
+    },
+    {
+      "type": "header",
+      "content": "_______________________________________"
+    },
+    {
+      "type": "header",
+      "content": "Advanced"
+    },
+    {
+      "type": "textarea",
+      "id": "custom_css",
+      "label": "Custom CSS"
+    }
+  ]
+}
+{% endschema %}

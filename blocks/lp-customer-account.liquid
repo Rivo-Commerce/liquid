@@ -1,0 +1,382 @@
+{% schema %}
+  {
+    "name": "Rivo: Account Dashboard",
+    "target": "section",
+    "class": "rivo-lp-section",
+    "available_if": "{{ app.metafields.rivo_config.lp_builder_enabled }}",
+    "settings": [
+      {
+        "type": "header",
+        "content": "Loyalty Member Card"
+      },
+      {
+        "type": "checkbox",
+        "id": "account_card_enabled",
+        "label": "Member Card Enabled",
+        "default": true
+      },
+      {
+        "type": "color_background",
+        "id": "account_card_background_color",
+        "label": "Background Color"
+      },
+      {
+        "type": "color",
+        "id": "account_card_font_color",
+        "label": "Font Color"
+      },
+      {
+        "type": "image_picker",
+        "id": "account_card_logo",
+        "label": "Logo"
+      },
+      {
+        "type": "image_picker",
+        "id": "account_card_background_image",
+        "label": "Background Image"
+      },
+      {
+        "type": "header",
+        "content": "Referral Block"
+      },
+      {
+        "type": "checkbox",
+        "id": "referral_block_enabled",
+        "label": "Referral Block Enabled",
+        "default": false
+      },
+      {
+        "type": "color_background",
+        "id": "referral_block_background_color",
+        "label": "Background Color"
+      },
+      {
+        "type": "color",
+        "id": "referral_block_font_color",
+        "label": "Font Color"
+      },
+      {
+        "type": "header",
+        "content": "Activity Block"
+      },
+      {
+        "type": "checkbox",
+        "id": "activity_block_enabled",
+        "label": "Activity Block Enabled",
+        "default": false
+      },
+      {
+        "type": "color_background",
+        "id": "activity_block_background_color",
+        "label": "Background Color"
+      },
+      {
+        "type": "color",
+        "id": "activity_block_font_color",
+        "label": "Font Color"
+      },
+      {
+        "type": "color_background",
+        "id": "activity_header_background_color",
+        "label": "Table Heading Background Color"
+      },
+      {
+        "type": "color",
+        "id": "activity_header_font_color",
+        "label": "Table Heading Font Color"
+      },
+      {
+        "type": "header",
+        "content": "Rewards Block"
+      },
+      {
+        "type": "checkbox",
+        "id": "rewards_block_enabled",
+        "label": "Rewards Block Enabled",
+        "default": false
+      },
+      {
+        "type": "checkbox",
+        "id": "rewards_progress_enabled",
+        "label": "Rewards Progress Enabled",
+        "default": true
+      },
+      {
+        "type": "checkbox",
+        "id": "unused_rewards_enabled",
+        "label": "Unused Rewards Enabled",
+        "default": true
+      },
+      {
+        "type": "checkbox",
+        "id": "rewards_arrow_icon_enabled",
+        "label": "Rewards Arrow Icon Enabled",
+        "default": false
+      },
+      {
+        "type": "color",
+        "id": "rewards_progress_bar_color",
+        "label": "Progress Bar Color",
+        "default": "#000000"
+      },
+      {
+        "type": "header",
+        "content": "VIP Tier Block"
+      },
+      {
+        "type": "checkbox",
+        "id": "vip_tier_block_enabled",
+        "label": "VIP Tier Block Enabled",
+        "default": false
+      }
+    ]
+  }
+{% endschema %}
+
+{% assign translations = shop.metafields.ba_loy.config.translations %}
+{% assign locale = request.locale.iso_code | default: "en" %}
+{% assign locale_translations = shop.metafields.rivo_translation.config.loyalty_landing_page[locale] | default: shop.metafields.rivo_translation.config.loyalty_landing_page["en"] | default: shop.metafields.ba_loy.config.translations %}
+{% assign page_config = shop.metafields.ba_loy.config.account_dashboard_settings %}
+
+<script type="text/javascript">
+  window.rivo_page_loader_enabled = true;
+  function renderPointsPurchaseModal(points_purchase){
+    const modal = document.getElementById("points-purchase-modal");
+
+    if (window.Rivo.common.customer){
+      modal.querySelector(".rivo-modal__title").textContent = points_purchase.name;
+      modal.querySelector(".rivo-modal__description").innerHTML = points_purchase.description;
+      modal.querySelector(".rivo-modal-button").classList.remove("rivo-success-button");
+      window.renderPointsPurchaseModalContent(modal, points_purchase);
+      MicroModal.show(`points-purchase-modal`);
+    } else {
+      MicroModal.show('login-modal');
+    }
+  }
+</script>
+
+<style type="text/css">
+  :root {
+    --rivo-account-card-font-color: {{ block.settings.account_card_font_color | default: "inherit" }};
+    --rivo-referral-block-font-color: {{ block.settings.referral_block_font_color | default: "inherit" }};
+    --rivo-rewards-progress-bar-color: {{ block.settings.rewards_progress_bar_color }};
+    --rivo-points-activity-table-min-width: 100%;
+    --rivo-table-thead-background-color: {{ block.settings.activity_header_background_color | default: "#000000" }};
+    --rivo-table-thead-font-color: {{ block.settings.activity_header_font_color | default: "#FFFFFF" }};
+  }
+</style>
+
+{% if customer %}
+  <link rel="stylesheet" type="text/css" href="{{ shop.metafields.ba_global.config.asset_urls.loy.lp_css }}"/>
+  <div id="rivo-account-dashboard" class="rivo-account-wrapper" style="background: {{ block.settings.background_color | default: "inherit" }};">
+    <div class="rivo-account-content">
+
+      {% if block.settings.account_card_enabled %}
+        <div class="rivo-account-block">
+          <div class="rivo-account-card" style="
+            background: {{ block.settings.account_card_background_color | default: "inherit" }};
+            {% if block.settings.account_card_background_image %}
+              background-image: url({{ block.settings.account_card_background_image | image_url }});
+            {% endif %}
+          ">
+            <div class="rivo-account-card-content">
+              <div class="rivo-account-card-content-header">
+
+                <div class="rivo-lp-skeleton-loader" rivo-x-data rivo-x-show="!$store.customer.data_loaded" style="width: 200px; margin-left: unset; margin-right: unset;"></div>
+                <div class="rivo-account-card-content-header-text" rivo-x-data rivo-x-show="$store.customer.data_loaded" rivo-x-html="$store.translations.account_dashboard_member_card_header_title"></div>
+
+                <div class="rivo-account-card-content-logo">
+                  {% if block.settings.account_card_logo %}
+                    <img src="{{block.settings.account_card_logo | image_url}}" width="auto" height="50" />
+                  {% endif %}
+                </div>
+
+              </div>
+
+              <div class="rivo-account-card-content-body" rivo-x-data rivo-x-cloak rivo-x-show="!$store.customer.data_loaded">
+                <div class="rivo-lp-skeleton-loader"></div>
+                <div class="rivo-lp-skeleton-loader mt-10"></div>
+              </div>
+              <div class="rivo-account-card-content-body" rivo-x-data rivo-x-cloak rivo-x-show="$store.customer.data_loaded">
+                <div class="rivo-account-card-title" rivo-x-html="$store.translations.account_dashboard_member_card_body_title"></div>
+                <div class="rivo-account-card-subtitle" rivo-x-html="$store.translations.account_dashboard_member_card_body_subtitle"></div>
+              </div>
+
+              <div class="rivo-account-card-content-footer">
+                <div class="rivo-lp-skeleton-loader" rivo-x-data rivo-x-show="!$store.customer.data_loaded" style="width: 200px; margin-left: unset; margin-right: unset;"></div>
+                <a href="{{ page_config.member_card_cta_url }}" rivo-x-data rivo-x-cloak rivo-x-show="$store.customer.data_loaded" rivo-x-text="$store.translations.account_dashboard_member_card_cta_text" class="{{ page_config.primary_button_class_names | default: "rivo-button rivo-button-primary" }}"></a>
+              </div>
+            </div>
+          </div>
+        </div>
+      {% endif %}
+
+      {% if block.settings.referral_block_enabled %}
+        <div class="rivo-account-block">
+          <div class="rivo-account-referral-block" style="background: {{ block.settings.referral_block_background_color | default: "inherit" }};">
+            <div class="rivo-account-referral-block-header-title rivo-account-block-title">{{ translations.account_dashboard_referral_block_title }}</div>
+            <div class="rivo-account-referral-block-header-subtitle rivo-account-block-subtitle">{{ translations.account_dashboard_referral_block_subtitle }}</div>
+            <div class="rivo-account-referral-url-wrapper">
+              <div class="rivo-lp-skeleton-loader" rivo-x-data rivo-x-show="!$store.customer.referral_url" style="width:100%;"></div>
+              <input disabled id="rivo-account-referral-link" type="text" rivo-x-data rivo-x-cloak rivo-x-show="$store.customer.referral_url" rivo-x-bind:value="$store.customer.referral_url">
+              <button class="{{ page_config.primary_button_class_names | default: "rivo-button rivo-button-primary" }}" rivo-x-html="$store.translations.account_dashboard_referral_block_copy_button_text" rivo-x-data rivo-x-on:click.prevent="window.copyToClipboardAndFocus(document.getElementById('rivo-account-referral-link'))"></button>
+            </div>
+            <div class="rivo-account-referral-block-actions" rivo-x-data rivo-x-html="$store.translations.account_dashboard_referral_block_share_html"></div>
+          </div>
+        </div>
+      {% endif %}
+
+      {% if block.settings.activity_block_enabled %}
+        <div class="rivo-account-block">
+          <div class="rivo-account-activity-block" style="background: {{ block.settings.activity_block_background_color | default: "inherit" }};">
+            <div class="rivo-account-activity-block-header-title rivo-account-block-title">{{ translations.account_dashboard_activity_block_title }}</div>
+            <div class="rivo-account-activity-block-header-subtitle rivo-account-block-subtitle">{{ translations.account_dashboard_activity_block_subtitle }}</div>
+
+            <div class="rivo-lp-customer-activity">
+              <table id="points-logs-activity" rivo-x-data="$store.customer.points_logs">
+                <thead>
+                  <tr>
+                    <th>{{ locale_translations.loyalty_page_activity_table_header_action }}</th>
+                    <th class="rivo-text-right">{{ locale_translations.loyalty_page_activity_table_header_earnings }}</th>
+                    <th class="rivo-text-right">{{ locale_translations.loyalty_page_activity_table_header_date }}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <template rivo-x-if="!$store.customer.points_logs">
+                    <tr><td colspan="3"><div class="rivo-lp-skeleton-loader">.</div></td></tr>
+                  </template>
+                  <template rivo-x-if="!$store.customer.points_logs">
+                    <tr><td colspan="3"><div class="rivo-lp-skeleton-loader">.</div></td></tr>
+                  </template>
+                  <template rivo-x-if="!$store.customer.points_logs">
+                    <tr><td colspan="3"><div class="rivo-lp-skeleton-loader">.</div></td></tr>
+                  </template>
+                  <template rivo-x-if="$store.customer?.points_logs && $store.customer.points_logs.length === 0">
+                    <tr><td colspan="3">{{ locale_translations.loyalty_page_activity_table_no_activity }}</td></tr>
+                  </template>
+                  <template rivo-x-for="log in $store.customer.points_logs">
+                    <tr>
+                      <td rivo-x-text="log.external_note"></td>
+                      <td class="rivo-text-right" rivo-x-text="window.pointsLogText(log)"></td>
+                      <td class="rivo-text-right" rivo-x-text="log.pretty_applied_at"></td>
+                    </tr>
+                  </template>
+                </tbody>
+              </table>
+            </div>
+
+          </div>
+        </div>
+      {% endif %}
+
+      {% if block.settings.rewards_block_enabled %}
+        <div class="rivo-account-block">
+          <div class="rivo-account-rewards-block" style="background: {{ block.settings.rewards_block_background_color | default: "inherit" }};">
+
+            {% if block.settings.rewards_progress_enabled %}
+              <!-- Rewards Progress -->
+              <div class="rivo-account-rewards-progress-block-header-title rivo-account-block-title">{{ translations.account_dashboard_rewards_progress_block_title }}</div>
+              <div class="rivo-lp-skeleton-loader" rivo-x-data rivo-x-show="!$store.customer.data_loaded" style="width: 200px; margin-left: unset; margin-right: unset;"></div>
+              <div class="rivo-account-rewards-progress-block-header-subtitle rivo-account-block-subtitle" rivo-x-cloak rivo-x-show="$store.customer.data_loaded && $store.customer?.next_reward?.points_amount" rivo-x-data rivo-x-html="$store.translations.account_dashboard_rewards_progress_block_subtitle"></div>
+              <div class="rivo-account-rewards-progress-block-header-subtitle rivo-account-block-subtitle" rivo-x-cloak rivo-x-show="$store.customer.data_loaded && !$store.customer?.next_reward?.points_amount" rivo-x-data rivo-x-text="$store.translations.account_dashboard_rewards_progress_block_completed_subtitle"></div>
+
+              <div rivo-x-data rivo-x-show="$store.customer?.next_reward?.points_amount" class="rivo-account-progress-container">
+                <div class="rivo-account-progress-bar" rivo-x-data rivo-x-bind:style="'width: ' + ($store.customer.percentage_to_next_reward < 7 ? 7 : $store.customer.percentage_to_next_reward) + '%'" rivo-x-text="$store.customer.percentage_to_next_reward + '%'"></div>
+              </div>
+              <div rivo-x-data rivo-x-show="$store.customer?.next_reward?.points_amount" class="rivo-account-progress-labels">
+                <div>0</div>
+                <div rivo-x-data rivo-x-text="$store.customer?.next_reward?.pretty_points_amount"></div>
+              </div>
+            {% endif %}
+
+            {% if block.settings.unused_rewards_enabled %}
+              <!-- Unused Rewards -->
+              <div rivo-x-cloak rivo-x-data rivo-x-show="$store.customer?.points_purchases && $store.customer?.points_purchases.length > 0" class="rivo-account-unused_rewards-block-header-title rivo-account-block-title">{{ translations.account_dashboard_unused_rewards_block_title }}</div>
+              <div rivo-x-cloak rivo-x-data rivo-x-show="$store.customer?.points_purchases && $store.customer?.points_purchases.length > 0" class="rivo-account-unused_rewards-block-header-subtitle rivo-account-block-subtitle">{{ translations.account_dashboard_unused_rewards_block_subtitle }}</div>
+
+              <div class="rivo-account-points-purchases" rivo-x-data="$store.customer?.points_purchases">
+                <template rivo-x-if="!$store.customer.data_loaded">
+                  <div class="rivo-lp-skeleton-loader"></div>
+                  <div class="rivo-lp-skeleton-loader"></div>
+                  <div class="rivo-lp-skeleton-loader"></div>
+                </template>
+                <template rivo-x-for="points_purchase in $store.customer.points_purchases">
+                  <button class="rivo-account-points-purchase-card" rivo-x-bind:id="'rivo-reward-' + points_purchase?.reward?.id" rivo-x-on:click="renderPointsPurchaseModal(points_purchase);">
+                    <div class="rivo-account-points-purchase-card-icon" rivo-x-data rivo-x-html="points_purchase.icon"></div>
+                    <div class="rivo-account-points-purchase-card-body">
+                      <div class="rivo-account-points-purchase-card-title" rivo-x-text="points_purchase.name"></div>
+                      <div class="rivo-account-points-purchase-card-description" rivo-x-text="points_purchase.pretty_applied_at_with_text"></div>
+                    </div>
+                    {% if block.settings.rewards_arrow_icon_enabled %}
+                      <div class="rivo-arrow-icon" rivo-x-html="$store.icons.arrow"></div>
+                    {% endif %}
+                  </button>
+                </template>
+              </div>
+            {% endif %}
+
+          </div>
+        </div>
+      {% endif %}
+
+      {% if block.settings.vip_tier_block_enabled %}
+        <div class="rivo-account-block">
+          <div class="rivo-account-vip-tier-block" rivo-x-data rivo-x-bind:class="{'rivo-highest-tier': $store.customer.current_vip_tier_info?.highest_tier}" style="background: {{ block.settings.vip_tier_block_background_color | default: "inherit" }};">
+
+            <div class="rivo-account-vip-tier-block-header-title rivo-account-block-title">{{ translations.account_dashboard_vip_tiers_progress_title }}</div>
+            <div class="rivo-lp-skeleton-loader" rivo-x-data rivo-x-show="!$store.customer.data_loaded" style="width: 200px; margin-left: unset; margin-right: unset;"></div>
+            <div class="rivo-account-vip-tier-block-header-subtitle rivo-account-block-subtitle" rivo-x-cloak rivo-x-show="$store.customer.data_loaded && $store.customer?.current_vip_tier_info?.next_tier" rivo-x-data rivo-x-html="$store.translations.account_dashboard_vip_tiers_progress_subtitle"></div>
+            <div class="rivo-account-vip-tier-block-header-subtitle rivo-account-block-subtitle" rivo-x-cloak rivo-x-show="$store.customer.data_loaded && !$store.customer?.current_vip_tier_info?.next_tier" rivo-x-data rivo-x-html="$store.translations.account_dashboard_vip_tiers_progress_completed_subtitle"></div>
+
+            <div class="rivo-account-progress-labels rivo-account-progress-top-labels" rivo-x-cloak rivo-x-show="$store.customer.data_loaded">
+              <div class="rivo-account-progress-current-tier-label-container">
+                <div class="rivo-progress-current-tier-label" rivo-x-data rivo-x-text="$store.customer?.current_vip_tier_info?.tier?.name"></div>
+              </div>
+              <div class="rivo-account-progress-next-tier-label-container">
+                <div class="rivo-progress-next-tier-label" rivo-x-data rivo-x-text="$store.customer?.current_vip_tier_info?.next_tier?.name"></div>
+              </div>
+            </div>
+            <div class="rivo-account-progress-container" rivo-x-cloak rivo-x-show="$store.customer.data_loaded">
+              <div class="rivo-account-progress-bar" rivo-x-data rivo-x-bind:style="'width: ' + ((($store.customer.current_vip_tier_info?.percentage_to_next_tier || 0) < 7 ? 7 : ($store.customer.current_vip_tier_info?.percentage_to_next_tier || 0))) + '%'" rivo-x-text="$store.customer.current_vip_tier_info?.highest_tier ? '100%' : (($store.customer.current_vip_tier_info?.percentage_to_next_tier || 0) + '%')"></div>
+            </div>
+            <div class="rivo-account-progress-labels rivo-account-progress-bottom-labels" rivo-x-cloak rivo-x-show="$store.customer.data_loaded && $store.customer?.current_vip_tier_info?.next_tier">
+              <div class="rivo-account-progress-current-tier-label-container">
+                <div class="rivo-progress-current-tier-label" rivo-x-data rivo-x-html="$store.customer?.current_vip_tier_info?.tier?.formatted_threshold || $store.customer?.current_vip_tier_info?.tier?.threshold"></div>
+              </div>
+              <div class="rivo-account-progress-next-tier-label-container">
+                <div class="rivo-progress-next-tier-label" rivo-x-data rivo-x-html="$store.customer?.current_vip_tier_info?.next_tier?.formatted_threshold || $store.customer?.current_vip_tier_info?.next_tier?.threshold"></div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      {% endif %}
+
+    </div>
+  </div>
+{% endif %}
+
+
+<div class="rivo-modal micromodal-slide" id="points-purchase-modal" aria-hidden="true">
+  <div class="rivo-modal__overlay" tabindex="-1" data-micromodal-close>
+    <div class="rivo-modal__container" role="dialog" aria-modal="true" aria-labelledby="modal-1-title">
+      <header class="rivo-modal__header">
+        <button class="rivo-modal__close" aria-label="Close modal" data-micromodal-close></button>
+      </header>
+      <main class="rivo-modal__content" id="modal-1-content">
+        <div class="rivo-modal-title-content">
+          <div class="rivo-modal-title-icon"></div>
+          <div class="rivo-modal-title-text">
+            <div class="rivo-modal__title"></div>
+            <div class="rivo-modal__description"></div>
+          </div>
+        </div>
+        <div class="rivo-modal-body-content"></div>
+        <div class="rivo-modal-cta">
+          <a href="javascript:void(0);" class="rivo-modal-button {{ page_config.primary_button_class_names | default: "rivo-modal__btn rivo-modal__btn-primary" }}" data-points-purchase-id="" rivo-x-data rivo-x-on:click.prevent="window.applyPointsPurchaseDiscount">
+          </a>
+        </div>
+      </main>
+    </div>
+  </div>
+</div>

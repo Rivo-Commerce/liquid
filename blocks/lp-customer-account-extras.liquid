@@ -1,0 +1,136 @@
+{% schema %}
+  {
+    "name": "Rivo: Dashboard CSS",
+    "target": "section",
+    "class": "rivo-lp-section",
+    "available_if": "{{ app.metafields.rivo_config.lp_builder_enabled }}",
+    "settings": [
+      {
+        "type": "header",
+        "content": "Page Style",
+        "info": "Leave blank to use the default page styles"
+      },
+      {
+        "type": "range",
+        "id": "account_dashboard_max_width",
+        "min": 400,
+        "max": 1600,
+        "step": 50,
+        "unit": "px",
+        "label": "Dashboard Max Width",
+        "default": 1200
+      },
+      {
+        "type": "text",
+        "id": "title_font_family",
+        "label": "Title Font Family"
+      },
+      {
+        "type": "text",
+        "id": "subtitle_font_family",
+        "label": "Subtitle Font Family"
+      },
+      {
+        "type": "color_background",
+        "id": "block_background_color",
+        "label": "Block Background Color",
+        "default": "#FFFFFF"
+      },
+      {
+        "type": "color",
+        "id": "block_font_color",
+        "label": "Block Font Color",
+        "default": "#000000"
+      },
+      {
+        "type": "range",
+        "id": "block_title_font_size",
+        "min": 10,
+        "max": 32,
+        "step": 1,
+        "unit": "px",
+        "label": "Block Title Font Size",
+        "default": 18
+      },
+      {
+        "type": "range",
+        "id": "block_body_font_size",
+        "min": 10,
+        "max": 32,
+        "step": 1,
+        "unit": "px",
+        "label": "Block Body Font Size",
+        "default": 16
+      },
+      {
+        "type": "select",
+        "id": "corner_type",
+        "label": "Corner Type",
+        "options": [
+          {
+            "value": "square",
+            "label": "Square"
+          },
+          {
+            "value": "rounded",
+            "label": "Rounded"
+          },
+          {
+            "value": "circle",
+            "label": "Circle"
+          }
+        ],
+        "default": "rounded"
+      },
+      {
+        "type": "text",
+        "id": "block_border",
+        "label": "Block Border CSS",
+        "default": "1px solid #000000"
+      },
+    {
+      "type": "textarea",
+      "id": "custom_css",
+      "label": "Custom CSS",
+      "default": "/* :root { --rivo-title-font-family: 'Arial'; } */"
+    }
+    ]
+  }
+{% endschema %}
+
+<style type="text/css">
+  :root {
+    --rivo-title-font-family: {{ block.settings.title_font_family }};
+    --rivo-subtitle-font-family: {{ block.settings.subtitle_font_family }};
+    --rivo-title-font-style: {{ block.settings.title_font_style }};
+
+    --rivo-border-radius-square: 0px;
+    --rivo-border-radius-rounded: 10px;
+    --rivo-border-radius-circle: 30px;
+    --rivo-account-block-corners: var(--rivo-border-radius-{{ block.settings.corner_type }});
+    --rivo-account-dashboard-max-width: {{ block.settings.account_dashboard_max_width }}px;
+    --rivo-account-block-background-color: {{ block.settings.block_background_color }};
+    --rivo-account-block-font-color: {{ block.settings.block_font_color }};
+    --rivo-account-block-title-font-family: {{ block.settings.block_title_font_family }};
+    --rivo-account-block-title-font-weight: {{ block.settings.block_title_font_weight }};
+    --rivo-account-block-subtitle-font-family: {{ block.settings.block_subtitle_font_family }};
+    --rivo-account-block-subtitle-font-weight: {{ block.settings.block_subtitle_font_weight }};
+    --rivo-account-block-title-font-size: {{ block.settings.block_title_font_size }}px;
+    --rivo-account-block-body-font-size: {{ block.settings.block_body_font_size }}px;
+    --rivo-account-block-border: {{ block.settings.block_border }};
+
+
+    --rivo-modal-text-color: {{ block.settings.modal_font_color }};
+    --rivo-modal-background-color: {{ block.settings.modal_background_color }};
+    --rivo-modal-icon-color: {{ block.settings.modal_icon_color }};
+    --rivo-modal-title-font-size: {{ block.settings.modal_title_font_size }}px;
+    --rivo-modal-subtitle-font-size: {{ block.settings.modal_subtitle_font_size }}px;
+    --rivo-modal-login-title-font-size: {{ block.settings.modal_login_title_font_size }}px;
+    --rivo-modal-body-font-size: {{ block.settings.modal_body_font_size }}px;
+    --rivo-modal-icon-size: {{ block.settings.modal_icon_size }}px;
+    --rivo-modal-icon-position-top: {{ block.settings.modal_icon_position_top }}px;
+    --rivo-modal-icon-position-right: {{ block.settings.modal_icon_position_right }}px;
+  }
+
+  {{ block.settings.custom_css }}
+</style>
